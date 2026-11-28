@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Fetch public Kick follower count
         run: python3 scripts/update_kick_stats.py
       - name: Commit updated statistics
@@ -22,5 +24,16 @@ jobs:
           git add assets/kick-stats.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh Kick follower statistics"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              sleep $((attempt * 3))
+            done
+            exit 1
           fi
