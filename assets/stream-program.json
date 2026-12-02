@@ -6,5 +6,58 @@
     "url": "https://youtu.be/iRR2FWVbiGM",
     "kind": "video"
   },
-  "history": []
+  "history": [],
+  "weekly": {
+    "timeZone": "Europe/Bratislava",
+    "days": [
+      {
+        "day": 1,
+        "titleSk": "GenK RedM RP",
+        "titleCz": "GenK RedM RP",
+        "start": "17:55",
+        "end": "22:00",
+        "url": "https://kick.com/ptgamingsk"
+      },
+      {
+        "day": 2,
+        "titleSk": "GenK RedM RP",
+        "titleCz": "GenK RedM RP",
+        "start": "17:55",
+        "end": "22:00",
+        "url": "https://kick.com/ptgamingsk"
+      },
+      {
+        "day": 3,
+        "off": true
+      },
+      {
+        "day": 4,
+        "titleSk": "GenK RedM RP",
+        "titleCz": "GenK RedM RP",
+        "start": "17:55",
+        "end": "22:00",
+        "url": "https://kick.com/ptgamingsk"
+      },
+      {
+        "day": 5,
+        "titleSk": "GenK RedM RP",
+        "titleCz": "GenK RedM RP",
+        "start": "17:55",
+        "end": "22:00",
+        "url": "https://kick.com/ptgamingsk"
+      },
+      {
+        "day": 6,
+        "titleSk": "GenK RedM RP",
+        "titleCz": "GenK RedM RP",
+        "start": "17:55",
+        "end": "22:00",
+        "url": "https://kick.com/ptgamingsk"
+      },
+      {
+        "day": 7,
+        "off": true
+      }
+    ]
+  }
 }
