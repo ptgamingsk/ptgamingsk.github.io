@@ -1,7 +1,7 @@
 name: Update Kick follower statistics
 on:
   schedule:
-    - cron: '9,39 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
