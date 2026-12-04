@@ -21,23 +21,27 @@ jobs:
           fetch-depth: 0
       - name: Fetch public Kick follower count
         run: python3 scripts/update_kick_stats.py
-      - name: Commit updated statistics
+      - name: Commit updated statistics (retry concurrent updates)
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/kick-stats.json
-          if ! git diff --cached --quiet; then
+          stats_copy="$(mktemp)"
+          trap 'rm -f "$stats_copy"' EXIT
+          cp assets/kick-stats.json "$stats_copy"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            if python3 -c 'import json,sys; from datetime import datetime; read=lambda p: datetime.fromisoformat(json.load(open(p))["updatedAt"]); sys.exit(0 if read(sys.argv[1]) >= read(sys.argv[2]) else 1)' assets/kick-stats.json "$stats_copy"; then
+              echo 'Equal or newer Kick statistics already published'
+              exit 0
+            fi
+            cp "$stats_copy" assets/kick-stats.json
+            git add assets/kick-stats.json
             git commit -m "Refresh Kick follower statistics"
-            for attempt in 1 2 3 4 5; do
-              git fetch origin main
-              if ! git rebase origin/main; then
-                git rebase --abort
-                exit 1
-              fi
-              if git push origin HEAD:main; then
-                exit 0
-              fi
-              sleep $((attempt * 3))
-            done
-            exit 1
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          exit 1
