@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '2-59/5 * * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/youtube-stats.yml
+      - scripts/update_youtube_stats.py
 permissions:
   contents: write
 concurrency:
@@ -13,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Fetch public statistics
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -24,5 +30,16 @@ jobs:
           git add assets/youtube-stats.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh YouTube channel statistics"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              sleep $((attempt * 3))
+            done
+            exit 1
           fi
