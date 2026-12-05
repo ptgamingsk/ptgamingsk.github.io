@@ -12,16 +12,16 @@
     "days": [
       {
         "day": 1,
-        "titleSk": "GenK RedM RP",
-        "titleCz": "GenK RedM RP",
+        "titleSk": "GTA VI – príbeh",
+        "titleCz": "GTA VI – příběh",
         "start": "17:55",
         "end": "22:00",
         "url": "https://kick.com/ptgamingsk"
       },
       {
         "day": 2,
-        "titleSk": "GenK RedM RP",
-        "titleCz": "GenK RedM RP",
+        "titleSk": "GenK RedM RP – John Walker",
+        "titleCz": "GenK RedM RP – John Walker",
         "start": "17:55",
         "end": "22:00",
         "url": "https://kick.com/ptgamingsk"
@@ -32,24 +32,20 @@
       },
       {
         "day": 4,
-        "titleSk": "GenK RedM RP",
-        "titleCz": "GenK RedM RP",
+        "titleSk": "GTA VI – príbeh",
+        "titleCz": "GTA VI – příběh",
         "start": "17:55",
         "end": "22:00",
         "url": "https://kick.com/ptgamingsk"
       },
       {
         "day": 5,
-        "titleSk": "GenK RedM RP",
-        "titleCz": "GenK RedM RP",
-        "start": "17:55",
-        "end": "22:00",
-        "url": "https://kick.com/ptgamingsk"
+        "off": true
       },
       {
         "day": 6,
-        "titleSk": "GenK RedM RP",
-        "titleCz": "GenK RedM RP",
+        "titleSk": "GTA V",
+        "titleCz": "GTA V",
         "start": "17:55",
         "end": "22:00",
         "url": "https://kick.com/ptgamingsk"
