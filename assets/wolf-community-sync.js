@@ -3,7 +3,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const root=$('wolf-community-sync');if(!root)return;
-const endpoint='https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json';
+const endpoints=[
+  {url:'https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json'},
+  {url:'https://api.github.com/repos/ptgamingsk/wolf-community-data/contents/status.json?ref=main',accept:'application/vnd.github.raw+json'}
+];
 const maxAge=25*60_000;
 let snapshot=null,loading=false;
 const tr=(sk,cs)=>document.documentElement.lang==='cs'?cs:sk;
@@ -32,15 +35,35 @@ function render(now=Date.now()){
   else{link.hidden=true;link.style.display='none';link.removeAttribute('href');link.textContent='';}
   $('wolf-sync-time').textContent=snapshot?tr('Posledná synchronizácia: ','Poslední synchronizace: ')+new Date(snapshot.at).toLocaleString(document.documentElement.lang==='cs'?'cs-CZ':'sk-SK',{timeZone:'Europe/Bratislava'})+(fresh?'':tr(' · údaje už nie sú aktuálne',' · údaje již nejsou aktuální')):tr('Zatiaľ nemáme overené údaje.','Zatím nemáme ověřené údaje.');
 }
+async function readSource(source,nonce){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const separator=source.url.includes('?')?'&':'?';
+    const response=await fetch(source.url+separator+'t='+nonce,{
+      cache:'no-store',signal:controller.signal,
+      ...(source.accept?{headers:{Accept:source.accept}}:{})
+    });
+    if(!response.ok)throw Error('Snapshot unavailable');
+    let body=await response.json();
+    // Contents API can also return a base64-encoded JSON envelope.
+    if(body?.encoding==='base64'&&typeof body.content==='string'){
+      const bytes=Uint8Array.from(atob(body.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
+      body=JSON.parse(new TextDecoder().decode(bytes));
+    }
+    const data=validate(body);
+    if(!data)throw Error('Invalid snapshot');
+    if(!snapshot||data.at>snapshot.at){snapshot=data;render();}
+    return data;
+  }finally{clearTimeout(timeout);}
+}
 async function refresh(){
   if(loading||document.hidden)return;
   loading=true;
   try{
-    const response=await fetch(endpoint+'?t='+Math.floor(Date.now()/120_000),{cache:'no-store',signal:AbortSignal.timeout(10000)});
-    if(!response.ok)throw Error('Snapshot unavailable');
-    const data=validate(await response.json());
-    if(data&&(!snapshot||data.at>=snapshot.at))snapshot=data;
-  }catch{}finally{loading=false;render();}
+    const nonce=Date.now();
+    await Promise.allSettled(endpoints.map(source=>readSource(source,nonce)));
+  }finally{loading=false;render();}
 }
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();void refresh();}});
