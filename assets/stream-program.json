@@ -55,5 +55,8 @@
         "off": true
       }
     ]
-  }
+  },
+  "completedDates": [
+    "2026-12-12"
+  ]
 }
