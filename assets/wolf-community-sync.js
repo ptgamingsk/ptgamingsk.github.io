@@ -28,8 +28,8 @@ function render(now=Date.now()){
   const label=p=>fresh&&snapshot.live[p]!==null?(snapshot.live[p]?tr('naživo','živě'):'offline'):tr('neoverené','neověřeno');
   $('wolf-sync-live').textContent='Kick: '+label('Kick')+' · YouTube: '+label('YouTube');
   const link=$('wolf-sync-video');
-  if(fresh&&snapshot.video){link.href='https://www.youtube.com/watch?v='+snapshot.video.id;link.textContent='🎬 '+snapshot.video.title;link.hidden=false;}
-  else{link.hidden=true;link.removeAttribute('href');link.textContent='';}
+  if(fresh&&snapshot.video){link.href='https://www.youtube.com/watch?v='+snapshot.video.id;link.textContent='🎬 '+snapshot.video.title;link.hidden=false;link.style.display='';}
+  else{link.hidden=true;link.style.display='none';link.removeAttribute('href');link.textContent='';}
   $('wolf-sync-time').textContent=snapshot?tr('Posledná synchronizácia: ','Poslední synchronizace: ')+new Date(snapshot.at).toLocaleString(document.documentElement.lang==='cs'?'cs-CZ':'sk-SK',{timeZone:'Europe/Bratislava'})+(fresh?'':tr(' · údaje už nie sú aktuálne',' · údaje již nejsou aktuální')):tr('Zatiaľ nemáme overené údaje.','Zatím nemáme ověřené údaje.');
 }
 async function refresh(){
