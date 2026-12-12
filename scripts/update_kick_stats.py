@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 url = f"https://kick.com/api/v2/channels/ptgamingsk?_={time.time_ns()}"
 result = subprocess.run(
@@ -35,9 +36,47 @@ if "livestream" in payload:
             is_live = True
 target = pathlib.Path("assets/kick-stats.json")
 target.parent.mkdir(parents=True, exist_ok=True)
+try:
+    previous = json.loads(target.read_text(encoding="utf-8"))
+    if not isinstance(previous, dict):
+        previous = {}
+except (OSError, ValueError):
+    previous = {}
+
+now = datetime.now(timezone.utc)
+local_date = now.astimezone(ZoneInfo("Europe/Bratislava")).date().isoformat()
+last_live_at = previous.get("lastLiveAt")
+active_stream_date = previous.get("activeStreamDate")
+completed_date = previous.get("lastCompletedStreamDate")
+# Only a recently observed LIVE followed by confirmed OFFLINE proves completion.
+# Unknown states preserve the observation; a stale observation cannot mark a new day.
+if not last_live_at and previous.get("isLive") is True:
+    last_live_at = previous.get("updatedAt")
+    try:
+        active_stream_date = datetime.fromisoformat(last_live_at).astimezone(
+            ZoneInfo("Europe/Bratislava")).date().isoformat()
+    except (TypeError, ValueError):
+        last_live_at = active_stream_date = None
+try:
+    age = (now - datetime.fromisoformat(last_live_at)).total_seconds()
+    recent_live = 0 <= age <= 12 * 3600
+except (TypeError, ValueError):
+    recent_live = False
+if is_live is True:
+    if not recent_live or not active_stream_date:
+        active_stream_date = local_date
+    last_live_at = now.isoformat()
+elif is_live is False:
+    if recent_live and active_stream_date:
+        completed_date = active_stream_date
+    last_live_at = active_stream_date = None
+
 target.write_text(json.dumps({
     "followers": int(followers),
     "isLive": is_live,
-    "updatedAt": datetime.now(timezone.utc).isoformat(),
+    "updatedAt": now.isoformat(),
+    "lastLiveAt": last_live_at,
+    "activeStreamDate": active_stream_date,
+    "lastCompletedStreamDate": completed_date,
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Kick follower count refreshed: {followers}")
