@@ -15,9 +15,11 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - name: Fetch public Kick follower count
         run: python3 scripts/update_kick_stats.py
