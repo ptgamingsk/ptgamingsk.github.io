@@ -20,6 +20,14 @@
       "url": "/#wolf-web-novinky",
       "titleCz": "WOLF WEB NOTIFY – web a Discord jsou propojené",
       "descriptionCz": "Novinky z oficiálního webu PTGamingSK nyní mohou směřovat přímo do komunitního kanálu oznámení na Discordu. WOLF AI kontroluje nová publikovaná oznámení každých 5 minut. Buďte v obraze s vlčí smečkou!"
+    },
+    {
+      "id": "panel-bf5ac8a0-4bfa-494c-9526-79f23bc3192b",
+      "type": "news",
+      "title": "WOLF CONTROL PANEL 1.0 – úspešne spustený!",
+      "description": "Predstavujeme nové administračné centrum PTGamingSK – WOLF CONTROL PANEL. Umožňuje centrálne spravovať rozvrh streamov, publikovať novinky a sledovať stav komunitnej synchronizácie. 🐺💚",
+      "publishedAt": "2026-12-13T12:50:31.502Z",
+      "url": "/#wolf-web-novinky"
     }
   ]
 }
