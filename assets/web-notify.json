@@ -1,4 +1,15 @@
 {
   "version": 1,
-  "items": []
+  "items": [
+    {
+      "id": "rozvrh-fortnite-2026-12-14",
+      "type": "schedule",
+      "title": "Nový rozvrh streamov – Fortnite prichádza na utorok",
+      "description": "Od pondelka 14. decembra platí nový týždenný rozvrh. V pondelok a vo štvrtok pokračujeme v príbehu GTA VI, v utorok hráme Fortnite a v sobotu GTA V. Všetky streamy začínajú o 17:55 a končia o 22:00. Tešíme sa na vás vo vlčej svorke!",
+      "publishedAt": "2026-12-13T00:00:00Z",
+      "url": "/#program-streamov",
+      "titleCz": "Nový rozvrh streamů – Fortnite přichází na úterý",
+      "descriptionCz": "Od pondělí 14. prosince platí nový týdenní rozvrh. V pondělí a ve čtvrtek pokračujeme v příběhu GTA VI, v úterý hrajeme Fortnite a v sobotu GTA V. Všechny streamy začínají v 17:55 a končí ve 22:00. Těšíme se na vás ve vlčí smečce!"
+    }
+  ]
 }
