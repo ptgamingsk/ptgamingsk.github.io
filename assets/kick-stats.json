@@ -1,9 +1,13 @@
 {
   "followers": 23,
   "isLive": false,
-  "updatedAt": "2026-12-14T19:30:54.646042+00:00",
+  "updatedAt": "2026-12-14T19:39:48.605000+00:00",
+  "liveCheckedAt": "2026-12-14T19:42:45.561000+00:00",
   "lastLiveAt": null,
   "activeStreamDate": null,
-  "lastCompletedStreamDate": null,
-  "completedStreamDates": []
+  "lastCompletedStreamDate": "2026-12-14",
+  "completedStreamDates": [
+    "2026-12-14"
+  ],
+  "source": "wolf-ai"
 }
