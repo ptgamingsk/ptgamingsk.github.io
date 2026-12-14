@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - .github/workflows/kick-stats.yml
-      - scripts/update_kick_stats.py
+      - scripts/sync_wolf_stats.py
 permissions:
   contents: write
 concurrency:
@@ -24,7 +24,7 @@ jobs:
           ref: main
           fetch-depth: 0
       - name: Mirror WOLF AI Kick snapshot
-        run: python3 scripts/update_kick_stats.py
+        run: python3 scripts/sync_wolf_stats.py kick
       - name: Commit updated statistics (retry concurrent updates)
         run: |
           set -euo pipefail
