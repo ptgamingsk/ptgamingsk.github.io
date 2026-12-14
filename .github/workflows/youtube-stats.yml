@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - .github/workflows/youtube-stats.yml
-      - scripts/update_youtube_stats.py
+      - scripts/sync_wolf_stats.py
 permissions:
   contents: write
 concurrency:
@@ -23,10 +23,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Fetch public statistics
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python3 scripts/update_youtube_stats.py
+      - name: Mirror WOLF AI YouTube snapshot
+        run: python3 scripts/sync_wolf_stats.py youtube
       - name: Commit updated statistics (retry concurrent updates)
         run: |
           set -euo pipefail
