@@ -23,7 +23,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Fetch public Kick follower count
+      - name: Mirror WOLF AI Kick snapshot
         run: python3 scripts/update_kick_stats.py
       - name: Commit updated statistics (retry concurrent updates)
         run: |
@@ -36,12 +36,16 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            if python3 -c 'import json,sys; from datetime import datetime; read=lambda p: datetime.fromisoformat(json.load(open(p))["updatedAt"]); sys.exit(0 if read(sys.argv[1]) >= read(sys.argv[2]) else 1)' assets/kick-stats.json "$stats_copy"; then
-              echo 'Equal or newer Kick statistics already published'
+            if python3 -c 'import json,sys; from datetime import datetime; read=lambda p: datetime.fromisoformat(json.load(open(p))["updatedAt"]); sys.exit(0 if read(sys.argv[1]) > read(sys.argv[2]) else 1)' assets/kick-stats.json "$stats_copy"; then
+              echo 'Newer Kick statistics already published'
               exit 0
             fi
             cp "$stats_copy" assets/kick-stats.json
             git add assets/kick-stats.json
+            if git diff --cached --quiet; then
+              echo 'WOLF Kick snapshot already published'
+              exit 0
+            fi
             git commit -m "Refresh Kick follower statistics"
             if git push origin HEAD:main; then
               exit 0
