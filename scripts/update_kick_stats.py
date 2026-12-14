@@ -71,6 +71,23 @@ elif is_live is False:
         completed_date = active_stream_date
     last_live_at = active_stream_date = None
 
+# Keep completion dates across the week (and across successive streams).
+# Preserve existing dates on UNKNOWN/OFFLINE without a preceding LIVE observation.
+from datetime import date
+def valid_date(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+old_dates = previous.get("completedStreamDates", [])
+if not isinstance(old_dates, list):
+    old_dates = []
+completed_dates = sorted({value for value in [*old_dates, completed_date]
+                          if valid_date(value)})[-120:]
+
 target.write_text(json.dumps({
     "followers": int(followers),
     "isLive": is_live,
@@ -78,5 +95,6 @@ target.write_text(json.dumps({
     "lastLiveAt": last_live_at,
     "activeStreamDate": active_stream_date,
     "lastCompletedStreamDate": completed_date,
+    "completedStreamDates": completed_dates,
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Kick follower count refreshed: {followers}")
