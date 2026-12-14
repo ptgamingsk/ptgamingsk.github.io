@@ -8,6 +8,8 @@ on:
       - '.github/workflows/facebook-stats.yml'
       - 'scripts/update_facebook_stats.py'
   workflow_dispatch:
+  repository_dispatch:
+    types: [wolf-refresh-facebook]
 concurrency:
   group: facebook-follower-stats
   cancel-in-progress: false
@@ -41,6 +43,10 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
+            if python3 -c 'import json,sys; from datetime import datetime; read=lambda p: datetime.fromisoformat(json.load(open(p))["updatedAt"]); sys.exit(0 if read(sys.argv[1]) >= read(sys.argv[2]) else 1)' assets/facebook-stats.json "$stats_copy"; then
+              echo 'Equal or newer Facebook statistics already published'
+              exit 0
+            fi
             cp "$stats_copy" assets/facebook-stats.json
             git add assets/facebook-stats.json
             if git diff --cached --quiet; then
