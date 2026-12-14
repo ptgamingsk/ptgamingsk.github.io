@@ -53,7 +53,7 @@ async function readSource(source,nonce){
     }
     const data=validate(body);
     if(!data)throw Error('Invalid snapshot');
-    if(!snapshot||data.at>snapshot.at){snapshot=data;render();}
+    if(!snapshot||data.at>snapshot.at){snapshot=data;window.ptWolfKickSnapshot=Object.freeze({at:data.at,isLive:data.live.Kick});render();window.dispatchEvent(new Event('pt-wolf-kick-status'));}
     return data;
   }finally{clearTimeout(timeout);}
 }
