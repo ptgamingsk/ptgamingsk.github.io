@@ -7,7 +7,7 @@ const endpoints=[
   {url:'https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json'},
   {url:'https://api.github.com/repos/ptgamingsk/wolf-community-data/contents/status.json?ref=main',accept:'application/vnd.github.raw+json'}
 ];
-const maxAge=25*60_000;
+const maxAge=6*60_000;
 let snapshot=null,loading=false;
 const tr=(sk,cs)=>document.documentElement.lang==='cs'?cs:sk;
 const count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
@@ -18,9 +18,10 @@ function validate(d,now=Date.now()){
   const members=count(d.members),vips=count(d.vips);
   const state=p=>typeof d.live?.[p]==='boolean'?d.live[p]:null;
   const video=d.video&&/^[\w-]{11}$/.test(d.video.id||'')&&typeof d.video.title==='string'&&d.video.title.trim()?{id:d.video.id,title:d.video.title.slice(0,180)}:null;
-  const checked=p=>{const t=Date.parse(d.liveCheckedAt?.[p]??d.updatedAt);return Number.isFinite(t)&&t<=now+60000?t:NaN;};
+  const checked=p=>{const t=Date.parse(d.liveCheckedAt?d.liveCheckedAt[p]:d.updatedAt);return Number.isFinite(t)&&t<=now+60000?t:NaN;};
   const completed=Array.isArray(d.completedStreamDates)?d.completedStreamDates.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)):[];
-  return {at,members,vips:members!==null&&vips!==null&&vips<=members?vips:null,scheduleFresh:d.scheduleFresh===true,live:{Kick:state('Kick'),YouTube:state('YouTube')},kickAt:checked('Kick'),youtubeAt:checked('YouTube'),completed,video};
+  const yt=d.youtubeStats,ytAt=Date.parse(yt?.updatedAt);const youtubeStats=Number.isFinite(ytAt)&&ytAt<=now+60000&&['subscribers','views','videos'].every(k=>count(yt[k])!==null)?{subscribers:yt.subscribers,views:yt.views,videos:yt.videos,updatedAt:new Date(ytAt).toISOString()}:null;
+  return {at,members,vips:members!==null&&vips!==null&&vips<=members?vips:null,scheduleFresh:d.scheduleFresh===true,live:{Kick:state('Kick'),YouTube:state('YouTube')},kickAt:checked('Kick'),youtubeAt:checked('YouTube'),completed,youtubeStats,video};
 }
 function render(now=Date.now()){
   const fresh=Boolean(snapshot&&now-snapshot.at<=maxAge);
@@ -55,7 +56,7 @@ async function readSource(source,nonce){
     }
     const data=validate(body);
     if(!data)throw Error('Invalid snapshot');
-    if(!snapshot||data.at>snapshot.at||(data.at===snapshot.at&&data.kickAt>snapshot.kickAt)){snapshot=data;window.ptWolfKickSnapshot=Object.freeze({at:data.kickAt,isLive:data.live.Kick,completedStreamDates:data.completed});render();window.dispatchEvent(new Event('pt-wolf-kick-status'));}
+    if(!snapshot||data.at>snapshot.at||(data.at===snapshot.at&&data.kickAt>snapshot.kickAt)){snapshot=data;if(data.youtubeStats&&(!window.ptWolfYouTubeStats||Date.parse(data.youtubeStats.updatedAt)>Date.parse(window.ptWolfYouTubeStats.updatedAt))){window.ptWolfYouTubeStats=Object.freeze(data.youtubeStats);window.dispatchEvent(new Event('pt-wolf-youtube-stats'));}window.ptWolfKickSnapshot=Object.freeze({at:data.kickAt,isLive:data.live.Kick,completedStreamDates:data.completed});render();window.dispatchEvent(new Event('pt-wolf-kick-status'));}
     return data;
   }finally{clearTimeout(timeout);}
 }
