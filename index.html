@@ -192,12 +192,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:820px){.nav nav.pt-header-nav{width:100%;max-width:100%;flex-wrap:wrap;overflow:visible;padding-bottom:0}.nav nav.pt-header-nav .pt-nav-drop[open]{flex-basis:100%;min-width:0}.nav nav.pt-header-nav .pt-nav-drop[open]>.pt-nav-panel{max-height:min(40vh,320px);overflow-y:auto;overscroll-behavior:contain}}
 @media(min-width:821px){.pt-header-nav .pt-nav-drop:last-child>.pt-nav-panel{left:auto;right:0}}
 @media(max-width:540px){main{min-width:0}.nav{gap:8px}.nav nav.pt-header-nav>a,.nav nav.pt-header-nav .pt-nav-drop>summary{min-height:44px}.pt-hub-grid .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}}
-</style><script id="pt-live-source">window.ptResolveKickLive=function(data,now=Date.now()){const sources=[{at:Date.parse(data?.updatedAt),isLive:data?.isLive},window.ptWolfKickSnapshot].filter(x=>x&&Number.isFinite(x.at)&&x.at<=now+60000&&typeof x.isLive==="boolean").sort((a,b)=>b.at-a.at);const latest=sources[0];return latest&&now-latest.at<=15*60000?latest:null};</script><script id="pt-shared-stats-fetch">(()=>{
+</style><script id="pt-live-source">window.ptResolveKickLive=function(data,now=Date.now()){const sources=[{at:Date.parse(data?.liveCheckedAt??data?.updatedAt),isLive:data?.isLive},window.ptWolfKickSnapshot].filter(x=>x&&Number.isFinite(x.at)&&x.at<=now+60000&&typeof x.isLive==="boolean").sort((a,b)=>b.at-a.at);const latest=sources[0];return latest&&now-latest.at<=15*60000?latest:null};</script><script id="pt-shared-stats-fetch">(()=>{
 const cache=new Map(),latest=new Map(),allowed=['/assets/kick-stats.json','/assets/youtube-stats.json','/assets/facebook-stats.json'];
 const count=n=>Number.isSafeInteger(n)&&n>=0;
 window.ptStatsResponse=function(path){
  if(!allowed.includes(path))return Promise.reject(Error('Invalid statistics path'));
- const now=Date.now(),old=cache.get(path),youtube=path.includes('youtube');
+ const now=Date.now(),old=cache.get(path),youtube=path.includes('youtube'),kick=path.includes('kick');
  if(old&&now-old.at<10000)return old.promise.then(r=>r.clone());
  const promise=(async()=>{
   function candidate(d,canonical=false){
@@ -207,11 +207,11 @@ window.ptStatsResponse=function(path){
   }
   async function read(url,wolf=false){
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
-   try{const r=await fetch(url+'?t='+now,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('unavailable');const d=await r.json();if(wolf&&d.version!==1)throw Error('invalid');return candidate(wolf?d.youtubeStats:d,wolf);}
+   try{const r=await fetch(url+'?t='+now,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('unavailable');const d=await r.json();if(wolf&&d.version!==1)throw Error('invalid');if(!wolf)return candidate(d);if(youtube)return candidate(d.youtubeStats,true);const k=d.kickStats;if(!k||typeof k!=='object')throw Error('Missing Kick count');const liveAt=Date.parse(d.liveCheckedAt?.Kick);const known=typeof d.live?.Kick==='boolean'&&Number.isFinite(liveAt)&&liveAt<=Date.now()+60000;return candidate({followers:k.followers,updatedAt:k.updatedAt,isLive:known?d.live.Kick:null,liveCheckedAt:known?d.liveCheckedAt.Kick:null,activeStreamDate:d.kickActiveStreamDate??null,completedStreamDates:Array.isArray(d.completedStreamDates)?d.completedStreamDates:[]});}
    finally{clearTimeout(timeout);}
   }
   const sources=[read('https://raw.githubusercontent.com/ptgamingsk/ptgamingsk.github.io/main'+path),read(path)];
-  if(youtube)sources.push(read('https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json',true));
+  if(youtube||kick)sources.push(read('https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json',true));
   const results=await Promise.allSettled(sources),available=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
   const previous=latest.get(path);if(previous)available.push(previous);
   if(youtube&&window.ptWolfYouTubeStats){try{available.push(candidate(window.ptWolfYouTubeStats,true));}catch{}}
