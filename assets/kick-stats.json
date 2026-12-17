@@ -1,10 +1,10 @@
 {
   "followers": 23,
-  "isLive": false,
-  "updatedAt": "2026-12-17T13:59:19.692000+00:00",
-  "liveCheckedAt": "2026-12-17T14:00:05.368000+00:00",
-  "lastLiveAt": null,
-  "activeStreamDate": null,
+  "isLive": true,
+  "updatedAt": "2026-12-17T14:24:20.869000+00:00",
+  "liveCheckedAt": "2026-12-17T14:28:47.092000+00:00",
+  "lastLiveAt": "2026-12-17T14:28:47.092000+00:00",
+  "activeStreamDate": "2026-12-17",
   "lastCompletedStreamDate": "2026-12-14",
   "completedStreamDates": [
     "2026-12-14"
