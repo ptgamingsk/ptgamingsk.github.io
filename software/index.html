@@ -50,4 +50,5 @@
 <script>
 (function(){function setLang(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-sk]').forEach(function(el){el.textContent=lang==='cs'?el.dataset.cz:el.dataset.sk});document.querySelectorAll('[data-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});try{localStorage.setItem('wolf-software-lang',lang)}catch(e){}}var lang='sk';try{if(localStorage.getItem('wolf-software-lang')==='cs')lang='cs'}catch(e){}document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});setLang(lang)})();
 </script>
+<script src="/assets/wolf-web-ai.js" defer></script>
 </body></html>

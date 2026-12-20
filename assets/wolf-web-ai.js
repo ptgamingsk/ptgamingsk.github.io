@@ -1,0 +1,441 @@
+/* WOLF AI WEB ASSISTANT 1.0 — local, deterministic community assistant.
+ * Messages stay in the browser; public website JSON is read only when needed.
+ * No external AI API, credentials, tracking, cookies, or stored conversation.
+ */
+(function (global) {
+  'use strict';
+  const ZONE = 'Europe/Bratislava';
+  const DATA = Object.freeze(['kick-stats.json', 'youtube-stats.json', 'facebook-stats.json', 'stream-program.json', 'web-notify.json']);
+  const LINKS = Object.freeze({
+    kick: 'https://kick.com/ptgamingsk',
+    youtube: 'https://www.youtube.com/@PTGamingSK',
+    facebook: 'https://www.facebook.com/PTGamingSK/',
+    discord: 'https://discord.gg/RSHP5XMgYN',
+    schedule: 'index.html#program-streamov',
+    stats: 'index.html#statistiky',
+    videos: 'index.html#videa',
+    clips: 'klipy.html',
+    community: 'komunita.html#discord',
+    feedback: 'komunita.html#navrhy',
+    vote: 'komunita.html#hlasovanie',
+    history: 'komunita.html#historia-streamov',
+    vip: 'pravidla-vip-sutaze.html',
+    collections: 'projekty.html#kolekcie',
+    merch: 'projekty.html#produkty',
+    night: 'projekty.html#nocna-svorka-2027',
+    app: 'projekty.html#aplikacia',
+    changelog: 'zmeny-aplikacie.html',
+    software: 'software/index.html',
+    games: 'projekty.html#hry',
+    news: 'index.html#wolf-web-novinky',
+    newsFallback: 'projekty.html#novinky',
+    wolfSync: 'index.html#wolf-community-sync',
+    bump: 'index.html#wolf-bump-network',
+    calendar: 'vianocny-kalendar.html',
+    social: 'index.html#socialne-siete',
+    about: 'index.html#omne',
+    directory: 'index.html#wolf-kategorie'
+  });
+  const clean = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const validCount = v => Number.isSafeInteger(v) && v >= 0;
+  const validDate = (s, now) => {
+    const n = typeof s === 'string' ? Date.parse(s) : NaN;
+    return Number.isFinite(n) && n <= now + 120000 ? n : null;
+  };
+  const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  const localFields = t => Object.fromEntries(timeFormatter.formatToParts(new Date(t))
+    .filter(x => x.type !== 'literal').map(x => [x.type, Number(x.value)]));
+  const pad = x => String(x).padStart(2, '0');
+  const dateKey = p => [p.year, pad(p.month), pad(p.day)].join('-');
+  const keyAt = t => dateKey(localFields(t));
+  const dayIndex = p => new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay() || 7;
+  const byDay = (p, offset) => {
+    const d = new Date(Date.UTC(p.year, p.month - 1, p.day + offset));
+    return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+  };
+  function wallTime(p, hhmm) {
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(hhmm))) return NaN;
+    const [hour, minute] = hhmm.split(':').map(Number);
+    const wanted = Date.UTC(p.year, p.month - 1, p.day, hour, minute);
+    let guess = wanted;
+    // Convert Bratislava wall-clock time without assuming current DST or browser timezone.
+    for (let i = 0; i < 4; i++) {
+      const shown = localFields(guess);
+      guess += wanted - Date.UTC(shown.year, shown.month - 1, shown.day, shown.hour, shown.minute, shown.second);
+    }
+    const result = localFields(guess);
+    return dateKey(result) === dateKey(p) && result.hour === hour && result.minute === minute ? guess : NaN;
+  }
+  function words(lang) {
+    return lang === 'cs' ? {
+      locale:'cs-CZ', weekdays:['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'],
+      off:'Volno / offline', data:'Poslední zaznamenané údaje', missing:'Aktuální údaj se nepodařilo načíst. Ověř ho přímo na webu nebo kanálu.',
+      preview:'Offline náhled: údaje jsou z uloženého snímku, nikoli živé.',
+      weekly:'Pravidelný rozvrh streamů (slovenský čas):', next:'Podle zveřejněného rozvrhu je nejbližší plánovaný stream:',
+      noNext:'V dostupném rozvrhu není potvrzený další termín.', plan:'Plán vysílání se může změnit.',
+      live:'Podle poslední dostatečně čerstvé kontroly PTGamingSK právě vysílá na Kicku.',
+      offline:'Podle poslední dostatečně čerstvé kontroly PTGamingSK na Kicku nevysílá.',
+      noLive:'Aktuální stav LIVE/OFFLINE se nepodařilo potvrdit. Podívej se přímo na Kick.',
+      check:'Naposledy ověřeno', subs:'odběratelů', views:'zhlédnutí', followers:'sledujících', videos:'videí',
+      linkKick:'Otevřít Kick', linkYoutube:'Otevřít YouTube', linkFacebook:'Otevřít Facebook',
+      linkSchedule:'Rozvrh streamů', linkStats:'Statistiky kanálů', linkNews:'Novinky na webu',
+      linkDiscord:'Připojit se na Discord', linkDirectory:'Kategorie webu',
+      title:'WOLF AI', subtitle:'Komunitní asistent', open:'Otevřít chat WOLF AI', close:'Zavřít chat',
+      intro:'Ahoj! Jsem WOLF AI, komunitní asistent PTGamingSK. Zeptej se na streamy, statistiky, Discord, aplikace nebo kolekce.',
+      notice:'Odpovídám z veřejných údajů webu. Nejsem generativní AI a zprávy nikam neodesílám.',
+      input:'Napiš otázku…', send:'Odeslat zprávu', loading:'Načítám údaje…', today:'Dnes', tomorrow:'Zítra'
+    } : {
+      locale:'sk-SK', weekdays:['pondelok','utorok','streda','štvrtok','piatok','sobota','nedeľa'],
+      off:'Voľno / offline', data:'Posledné zaznamenané údaje', missing:'Aktuálny údaj sa nepodarilo načítať. Over ho priamo na webe alebo kanáli.',
+      preview:'Offline náhľad: údaje sú z uloženej snímky, nie naživo.',
+      weekly:'Pravidelný rozvrh streamov (slovenský čas):', next:'Podľa zverejneného rozvrhu je najbližší plánovaný stream:',
+      noNext:'V dostupnom rozvrhu nie je potvrdený ďalší termín.', plan:'Plán vysielania sa môže zmeniť.',
+      live:'Podľa poslednej dostatočne čerstvej kontroly PTGamingSK práve vysiela na Kicku.',
+      offline:'Podľa poslednej dostatočne čerstvej kontroly PTGamingSK na Kicku nevysiela.',
+      noLive:'Aktuálny stav LIVE/OFFLINE sa nepodarilo potvrdiť. Pozri si to priamo na Kicku.',
+      check:'Naposledy overené', subs:'odberateľov', views:'zhliadnutí', followers:'sledovateľov', videos:'videí',
+      linkKick:'Otvoriť Kick', linkYoutube:'Otvoriť YouTube', linkFacebook:'Otvoriť Facebook',
+      linkSchedule:'Rozvrh streamov', linkStats:'Štatistiky kanálov', linkNews:'Novinky na webe',
+      linkDiscord:'Pridať sa na Discord', linkDirectory:'Kategórie webu',
+      title:'WOLF AI', subtitle:'Komunitný asistent', open:'Otvoriť chat WOLF AI', close:'Zavrieť chat',
+      intro:'Ahoj! Som WOLF AI, komunitný asistent PTGamingSK. Opýtaj sa na streamy, štatistiky, Discord, aplikácie alebo kolekcie.',
+      notice:'Odpovedám z verejných údajov webu. Nie som generatívna AI a správy nikam neodosielam.',
+      input:'Napíš otázku…', send:'Odoslať správu', loading:'Načítavam údaje…', today:'Dnes', tomorrow:'Zajtra'
+    };
+  }
+  const dateFmt = (t, lang) => new Intl.DateTimeFormat(words(lang).locale, {timeZone:ZONE,dateStyle:'medium',timeStyle:'short'}).format(new Date(t));
+  const nFmt = (n, lang) => new Intl.NumberFormat(words(lang).locale).format(n);
+  const titleOf = (row, lang) => {
+    const value = lang === 'cs' ? row?.titleCz || row?.titleSk : row?.titleSk || row?.titleCz;
+    return typeof value === 'string' && value.trim() ? value.trim().slice(0, 180) : '';
+  };
+  function validWeekly(data) {
+    if (data?.weekly?.timeZone !== ZONE || !Array.isArray(data.weekly.days)) return [];
+    const unique = new Map();
+    for (const r of data.weekly.days) {
+      if (!Number.isInteger(r?.day) || r.day < 1 || r.day > 7 || unique.has(r.day)) continue;
+      if (r.off === true || (titleOf(r,'sk') && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.start) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.end))) unique.set(r.day, r);
+    }
+    return [...unique.values()].sort((a,b)=>a.day-b.day);
+  }
+  function completedSet(program, kick, extra) {
+    const out = new Set();
+    for (const list of [program?.completedDates,kick?.completedStreamDates,extra?.completedStreamDates]) {
+      if (Array.isArray(list)) for (const date of list) if (/^\d{4}-\d{2}-\d{2}$/.test(date)) out.add(date);
+    }
+    if (typeof kick?.lastCompletedStreamDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(kick.lastCompletedStreamDate)) out.add(kick.lastCompletedStreamDate);
+    return out;
+  }
+  function upcoming(program, kick, now, lang, extra) {
+    const completed = completedSet(program, kick, extra);
+    const result = [];
+    if (Array.isArray(program?.streams)) for (const x of program.streams) {
+      const at = Date.parse(x?.startsAt);
+      if (Number.isFinite(at) && at > now && !completed.has(keyAt(at)) && titleOf(x,lang)) result.push({at,title:titleOf(x,lang)});
+    }
+    const today = localFields(now);
+    const rows = validWeekly(program);
+    for (let i=0;i<8;i++) {
+      const p=byDay(today,i),r=rows.find(x=>x.day===dayIndex(p));
+      if (!r || r.off || completed.has(dateKey(p))) continue;
+      const at=wallTime(p,r.start);
+      if (Number.isFinite(at) && at>now) result.push({at,title:titleOf(r,lang)});
+    }
+    return result.sort((a,b)=>a.at-b.at)[0] || null;
+  }
+  function latestLive(kick, extra, now) {
+    const at = validDate(kick?.liveCheckedAt || kick?.updatedAt, now);
+    const sources = [];
+    if (at !== null && typeof kick?.isLive === 'boolean') sources.push({at,isLive:kick.isLive});
+    if (Number.isFinite(extra?.at) && extra.at <= now+60000 && typeof extra?.isLive === 'boolean') sources.push({at:extra.at,isLive:extra.isLive});
+    const mostRecent = sources.sort((a,b)=>b.at-a.at)[0];
+    return mostRecent && now-mostRecent.at <= 15*60000 ? mostRecent : null;
+  }
+  const make = (text, links=[], intent='') => ({text, links, intent});
+  const l = (key,label) => ({key,label});
+  function classify(q, last='') {
+    // Intents are evaluated by meaning, not substring hits inside unrelated words.
+    if (/^(ahoj|cau|dobry den|dobre rano|dobry vecer|zdravim|hello|nazdar|servus|ahoj wolf ai)( |$)/.test(q) && q.split(' ').length<=4) return 'hello';
+    if (/^(dakujem|dik|diky|dekuji|dekuju|vdaka|super|vdacny|parada)( |$)/.test(q) && q.split(' ').length<=4) return 'thanks';
+    if (/narodenin|narozenin/.test(q)) return 'birthday';
+    if (/ticket|podpor[auy]|pomoc moder|kontakt/.test(q)) return 'support';
+    if (/\bvip\b|sutaz|soutez|pravidl/.test(q)) return 'vip';
+    if (/kolek|merch|oblecen|mikina|trick|bunda|navliec|povlec|osusk|kosik|shop|obchod/.test(q)) return 'collection';
+    if (/aplikac|\bapk\b|android|iphone|mobiln/.test(q)) return 'app';
+    if (/wolf software|pc cleaner|program pre windows|programy pre windows|softver/.test(q)) return 'software';
+    if (/wolf bump|\bbump\b/.test(q)) return 'bump';
+    if (/hlasovan|hlasovat|navrh|pripomien|napad|napady/.test(q)) return /hlasov/.test(q)?'vote':'feedback';
+    if (/histori.*stream|zaznam.*stream|predosle stream|minule stream/.test(q)) return 'history';
+    if (/kolko.*clen|kolik.*clen|clenov|clenu|pocet clen/.test(q)) return 'members';
+    if (/odber|subscriber|zhliad|zhled|views|statistik|sledovatel|sledujic|follower|pocet.*vide|kolko.*vide|kolik.*vide|kolko.*(kick|youtube|facebook)|kolik.*(kick|youtube|facebook)/.test(q)) return 'stats';
+    if (/wolf ai|asistent|chatgpt|generativ|umela inteligencia|co (si|dokazes)|kto si|kdo jsi/.test(q)) return 'assistant';
+    if (/rozvrh|harmonogram|program (stream|vysiel)|kedy|kdy|najbliz|dalsi stream|\bdnes\b|\bzajtra\b|\bzitra\b|pondel|utoro?k|\butery\b|stred|stvrt|ctvrt|piat|patek|sobot|nedel/.test(q) && /stream|vysiel|vysil|hr[a-z]*|rozvrh|program|harmonogram|nazivo|najbliz|^(a )?(dnes|zajtra|zitra)$|pondel|utoro?k|\butery\b|stred|stvrt|ctvrt|piat|patek|sobot|nedel/.test(q)) return 'schedule';
+    if (/je.*(live|online|offline)|\b(live|nazivo|zive|offline)\b|prav[e]? (vysiel|stream|vysil)|teraz vysiel|vysiela teraz|\bvysiela(s)?\b|\bvysila(s)?\b/.test(q)) return 'live';
+    if (/novink|aktualit|oznameni|oznamenia/.test(q)) return 'news';
+    if (/klip|shorts|short video/.test(q)) return 'clips';
+    if (/najnovs.*video|posledn.*video|video|youtube/.test(q)) return 'videos';
+    if (/discord|server.*komunit|komunit|svork/.test(q)) return 'discord';
+    if (/\bkick\b/.test(q)) return 'kick';
+    if (/\bfacebook\b/.test(q)) return 'facebook';
+    if (/co hra|co hraje|ake hry|jake hry|\bhry\b|\bgta\b|fortnite|mafia|ets2/.test(q)) return 'games';
+    if (/o mne|o tebe|kto je ptgaming|kdo je ptgaming|ptgamingsk/.test(q)) return 'about';
+    if (/advent|vianoc|vanoc|kalendar/.test(q)) return 'calendar';
+    if (/socialn|social media|platform/.test(q)) return 'social';
+    if (/kategoria|kategorie|menu|navigac|webov|strank/.test(q)) return 'directory';
+    if (/^(a (youtube|kick|facebook)|kolko ich je|kolik jich je|a rozvrh|a zajtra|a zitra|a dnes)$/.test(q) && last) return last;
+    return 'unknown';
+  }
+  function chooseDay(q, now) {
+    const p=localFields(now),d=dayIndex(p);
+    if (/\bdnes\b/.test(q)) return {date:p,heading:'today'};
+    if (/\b(zajtra|zitra)\b/.test(q)) return {date:byDay(p,1),heading:'tomorrow'};
+    const variants=[/pondel/,/utoro?k|\butery\b/,/stred/,/stvrt|ctvrt/,/piat|patek/,/sobot/,/nedel/];
+    const i=variants.findIndex(re=>re.test(q));
+    if(i>=0)return {date:byDay(p,(i+1-d+7)%7),heading:'weekday'};
+    return null;
+  }
+  async function answer(question, ctx={}) {
+    const q=clean(question),lang=ctx.lang==='cs'?'cs':'sk',w=words(lang),cs=lang==='cs',now=Number.isFinite(ctx.now)?ctx.now:Date.now();
+    const tr=(sk,cz)=>cs?cz:sk;
+    const read=async n=>{try{return await ctx.getData?.(n) || null;}catch{return null;}};
+    const result=(text,links=[],intent)=>make(text,links,intent);
+    const note=ctx.preview?'\n'+w.preview:'';
+    const intent=classify(q,ctx.lastIntent);
+    switch(intent){
+      case 'hello':return result(w.intro,[],intent);
+      case 'thanks':return result(tr('Rád pomôžem, vlčia svorka! 🐺','Rád pomůžu, vlčí smečko! 🐺'),[],intent);
+      case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('wolfSync',tr('WOLF WEB SYNC','WOLF WEB SYNC'))],intent);
+      case 'birthday':return result(tr('Na Discord serveri PTGamingSK hľadaj kanál 🎂・narodeniny. Ak máš prístup, príkaz /narodeniny slúži na nastavenie narodenín. Ak kanál nevidíš, spýtaj sa vedenia servera.','Na Discord serveru PTGamingSK hledej kanál 🎂・narodeniny. Pokud máš přístup, příkaz /narodeniny slouží k nastavení narozenin. Pokud kanál nevidíš, zeptej se vedení serveru.'),[l('discord',w.linkDiscord)],intent);
+      case 'support':return result(tr('Pomoc a kontakt s vedením nájdeš na Discorde v kanáli 🎫・podpora. Použi ticket panel, ak je dostupný. Verejný formulár návrhov je aj na webe.','Pomoc a kontakt s vedením najdeš na Discordu v kanálu 🎫・podpora. Použij ticket panel, pokud je dostupný. Veřejný formulář návrhů je také na webu.'),[l('discord',w.linkDiscord),l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky'))],intent);
+      case 'vip':return result(tr('WOLF VIP je komunitná rola na Discorde. Aktuálne podmienky získania roly over u vedenia. Pravidlá VIP súťaží nájdeš na webe; bez potvrdeného oznámenia nepredpokladám, že práve prebieha súťaž.','WOLF VIP je komunitní role na Discordu. Aktuální podmínky získání role ověř u vedení. Pravidla VIP soutěží najdeš na webu; bez potvrzeného oznámení nepředpokládám, že právě probíhá soutěž.'),[l('vip',tr('VIP pravidlá','VIP pravidla')),l('discord',w.linkDiscord)],intent);
+      case 'collection':return result(tr('Na webe nájdeš WOLF EDITION 2026 (14 produktov, plus pripravované posteľné návliečky) a koncept NOČNÁ SVORKA 2027 (mikina, tričko a podložka pod myš). Predaj a platby zatiaľ nie sú spustené; ceny v katalógu sú plánované.','Na webu najdeš WOLF EDITION 2026 (14 produktů plus připravované povlečení) a koncept NOČNÁ SVORKA 2027 (mikina, tričko a podložka pod myš). Prodej a platby zatím nejsou spuštěny; ceny v katalogu jsou plánované.'),[l('collections',tr('Všetky kolekcie','Všechny kolekce')),l('merch',tr('Katalóg 2026','Katalog 2026')),l('night','NOČNÁ SVORKA 2027')],intent);
+      case 'app':return result(tr('Oficiálna aplikácia PTGamingSK je dostupná ako APK pre Android. Na stránke nájdeš aj návod na pridanie webovej aplikácie na iPhone a históriu aktualizácií. Používaj iba odkazy z oficiálneho webu.','Oficiální aplikace PTGamingSK je dostupná jako APK pro Android. Na stránce najdeš i návod na přidání webové aplikace na iPhone a historii aktualizací. Používej pouze odkazy z oficiálního webu.'),[l('app',tr('Aplikácia a návod','Aplikace a návod')),l('changelog',tr('História aktualizácií','Historie aktualizací'))],intent);
+      case 'software':return result(tr('WOLF SOFTWARE je kategória vlastných aplikácií a nástrojov PTGamingSK pre Windows. Aktuálne dostupné súbory a popisy sú na stránke WOLF SOFTWARE.','WOLF SOFTWARE je kategorie vlastních aplikací a nástrojů PTGamingSK pro Windows. Aktuálně dostupné soubory a popisy jsou na stránce WOLF SOFTWARE.'),[l('software','WOLF SOFTWARE')],intent);
+      case 'bump':return result(tr('WOLF BUMP NETWORK je projekt na vzájomnú propagáciu Discord komunít. Aktuálnu dostupnosť si over na projektovej stránke.','WOLF BUMP NETWORK je projekt pro vzájemnou propagaci Discord komunit. Aktuální dostupnost si ověř na projektové stránce.'),[l('bump','WOLF BUMP NETWORK')],intent);
+      case 'vote':return result(tr('Hlasovanie a komunitné návrhy nájdeš na stránke Komunita.','Hlasování a komunitní návrhy najdeš na stránce Komunita.'),[l('vote',tr('Hlasovanie','Hlasování')),l('discord',w.linkDiscord)],intent);
+      case 'feedback':return result(tr('Máš nápad pre PTGamingSK? Použi sekciu Návrhy a pripomienky alebo Discord.','Máš nápad pro PTGamingSK? Použij sekci Návrhy a připomínky nebo Discord.'),[l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky')),l('discord',w.linkDiscord)],intent);
+      case 'history':return result(tr('Históriu streamov nájdeš v komunitnej sekcii. Videá a záznamy sú aj na YouTube.','Historii streamů najdeš v komunitní sekci. Videa a záznamy jsou také na YouTube.'),[l('history',tr('História streamov','Historie streamů')),l('youtube',w.linkYoutube)],intent);
+      case 'schedule': {
+        const [program,kick]=await Promise.all([read('stream-program.json'),read('kick-stats.json')]);
+        if(!program)return result(w.missing+note,[l('schedule',w.linkSchedule),l('kick',w.linkKick)],intent);
+        const rows=validWeekly(program), day=chooseDay(q,now);
+        if(day && rows.length) {
+          const r=rows.find(x=>x.day===dayIndex(day.date));
+          if(!r)return result(w.noNext+note,[l('schedule',w.linkSchedule)],intent);
+          const title=day.heading==='today'?w.today:day.heading==='tomorrow'?w.tomorrow:w.weekdays[r.day-1];
+          const text=r.off?w.off:titleOf(r,lang)+' · '+r.start+' – '+r.end;
+          const ended=completedSet(program,kick,ctx.kickExtra).has(dateKey(day.date));
+          return result(title+' ('+day.date.day+'. '+day.date.month+'. '+day.date.year+'): '+text+(ended&&!r.off?'\n'+tr('Termín je označený ako ukončený.','Termín je označen jako ukončený.'):'')+'\n'+w.plan+note,[l('schedule',w.linkSchedule),l('kick',w.linkKick)],intent);
+        }
+        if (/rozvrh|harmonogram|program|tyzden|tyden/.test(q) && rows.length) {
+          return result(w.weekly+'\n'+rows.map(r=>w.weekdays[r.day-1]+': '+(r.off?w.off:titleOf(r,lang)+' · '+r.start+' – '+r.end)).join('\n')+'\n'+w.plan+note,[l('schedule',w.linkSchedule)],intent);
+        }
+        const next=upcoming(program,kick,now,lang,ctx.kickExtra);
+        return result((next?w.next+'\n'+dateFmt(next.at,lang)+' · '+next.title+'\n'+w.plan:w.noNext)+note,[l('schedule',w.linkSchedule),l('kick',w.linkKick)],intent);
+      }
+      case 'live': {
+        const kick=await read('kick-stats.json'), live=ctx.preview?null:latestLive(kick,ctx.kickExtra,now);
+        const last=validDate(kick?.liveCheckedAt||kick?.updatedAt,now);
+        let text=live?(live.isLive?w.live:w.offline)+'\n'+w.check+': '+dateFmt(live.at,lang):w.noLive;
+        if(!live && last!==null)text+='\n'+w.check+': '+dateFmt(last,lang);
+        return result(text+note,[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
+      }
+      case 'stats': {
+        const wantsYT=/youtube|odber|subscriber|zhliad|zhled|views|pocet.*vide/.test(q);
+        const wantsFB=/facebook/.test(q), wantsKick=/\bkick\b|follower|sledovatel|sledujic/.test(q)&&!wantsFB&&!/youtube/.test(q);
+        const all=!wantsYT&&!wantsFB&&!wantsKick;
+        const names=[...(all||wantsYT?['youtube']:[]),...(all||wantsKick?['kick']:[]),...(all||wantsFB?['facebook']:[])];
+        const values=await Promise.all(names.map(async n=>[n,await read(n+'-stats.json')]));
+        const lines=[];
+        for(let [name,d] of values){
+          // Reuse a newer already-validated public snapshot supplied by the existing homepage, if present.
+          if(name==='youtube' && ctx.youtubeExtra && validDate(ctx.youtubeExtra.updatedAt,now)!==null &&
+             ['subscribers','views','videos'].every(k=>validCount(ctx.youtubeExtra[k])) &&
+             (validDate(d?.updatedAt,now)===null||Date.parse(ctx.youtubeExtra.updatedAt)>Date.parse(d.updatedAt)))d=ctx.youtubeExtra;
+          const at=validDate(d?.updatedAt,now);
+          if(at===null)continue;
+          const metrics=name==='youtube'?[
+            ['subscribers',tr('odberateľov','odběratelů')],['views',w.views],['videos',w.videos]
+          ]:[['followers',w.followers]];
+          const bits=metrics.filter(([k])=>validCount(d?.[k])).map(([k,label])=>nFmt(d[k],lang)+' '+label);
+          if(bits.length)lines.push(({youtube:'YouTube',kick:'Kick',facebook:'Facebook'})[name]+': '+bits.join(' · ')+'\n'+w.check+': '+dateFmt(at,lang));
+        }
+        return result((lines.length?w.data+':\n'+lines.join('\n\n'):w.missing)+note,[l('stats',w.linkStats)],intent);
+      }
+      case 'members': {
+        const snapshot=ctx.community || (ctx.getCommunity ? await ctx.getCommunity().catch(()=>null) : null);
+        const valid=snapshot&&Number.isFinite(snapshot.at)&&now-snapshot.at<=6*60000&&snapshot.at<=now+120000&&validCount(snapshot.members);
+        const text=valid?tr('Podľa poslednej synchronizácie Discord: ','Podle poslední synchronizace Discord: ')+nFmt(snapshot.members,lang)+tr(' členov',' členů')+(validCount(snapshot.vips)&&snapshot.vips<=snapshot.members?' · '+nFmt(snapshot.vips,lang)+' VIP':'')+'\n'+w.check+': '+dateFmt(snapshot.at,lang):tr('Aktuálny počet členov sa mi nepodarilo overiť. Pozri si verejný prehľad WOLF WEB SYNC alebo Discord.','Aktuální počet členů se mi nepodařilo ověřit. Podívej se na veřejný přehled WOLF WEB SYNC nebo Discord.');
+        return result(text+note,[l('wolfSync','WOLF WEB SYNC'),l('discord',w.linkDiscord)],intent);
+      }
+      case 'news': {
+        const news=await read('web-notify.json');
+        const items=Array.isArray(news?.items)?news.items.map(x=>({title:lang==='cs'&&typeof x.titleCz==='string'?x.titleCz:x.title,at:validDate(x.publishedAt,now)})).filter(x=>x.at!==null&&typeof x.title==='string'&&x.title.trim()).sort((a,b)=>b.at-a.at).slice(0,3):[];
+        return result(items.length?tr('Najnovšie zverejnené oznámenia:','Nejnovější zveřejněná oznámení:')+'\n'+items.map(x=>'• '+x.title.slice(0,180)).join('\n')+note:tr('Novinky nájdeš v časti Novinky a oznámenia.','Novinky najdeš v části Novinky a oznámení.')+note,[l('newsFallback',w.linkNews),l('news',tr('WOLF WEB NOTIFY','WOLF WEB NOTIFY'))],intent);
+      }
+      case 'videos': {
+        const p=await read('stream-program.json'), featured=titleOf(p?.featured,lang);
+        return result(tr('YouTube je miesto pre videá, Shorts a záznamy.','YouTube je místo pro videa, Shorts a záznamy.')+(featured?'\n'+tr('Aktuálne vybrané video v programe: ','Aktuálně vybrané video v programu: ')+featured:'')+note,[l('youtube',w.linkYoutube),l('videos',tr('Sekcia videí','Sekce videí'))],intent);
+      }
+      case 'clips':return result(tr('Herné klipy a Shorts nájdeš v sekcii Klipy alebo priamo na YouTube.','Herní klipy a Shorts najdeš v sekci Klipy nebo přímo na YouTube.'),[l('clips','Klipy a Shorts'),l('youtube',w.linkYoutube)],intent);
+      case 'discord':return result(tr('Vlčia svorka PTGamingSK má komunitu na Discorde: oznámenia, chat, hlasovanie, VIP a WOLF AI.','Vlčí smečka PTGamingSK má komunitu na Discordu: oznámení, chat, hlasování, VIP a WOLF AI.'),[l('discord',w.linkDiscord),l('community',tr('Komunita na webe','Komunita na webu'))],intent);
+      case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
+      case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
+      case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a kategóriu Hry.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a kategorii Hry.'),[l('games',tr('Hry a projekty','Hry a projekty')),l('schedule',w.linkSchedule)],intent);
+      case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. WOLF EDITION je jeho značka a vlčia svorka jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. WOLF EDITION je jeho značka a vlčí smečka jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
+      case 'calendar':return result(tr('Adventný kalendár a vianočné klipy zostali dostupné ako archív.','Adventní kalendář a vánoční klipy zůstaly dostupné jako archiv.'),[l('calendar',tr('Adventný archív','Adventní archiv'))],intent);
+      case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
+      case 'directory':return result(tr('V prehľade kategórií nájdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikácie a kolekcie.','V přehledu kategorií najdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikace a kolekce.'),[l('directory',w.linkDirectory)],intent);
+      default:return result(tr('Na túto otázku nemám spoľahlivú pripravenú odpoveď. Skús sa opýtať na rozvrh streamov, Kick, YouTube, Discord, WOLF VIP, aplikáciu, kolekcie alebo novinky.','Na tuto otázku nemám spolehlivou připravenou odpověď. Zkus se zeptat na rozvrh streamů, Kick, YouTube, Discord, WOLF VIP, aplikaci, kolekce nebo novinky.'),[l('directory',w.linkDirectory)],intent);
+    }
+  }
+
+  // Node's test runner uses the same answer engine as the real browser widget.
+  if(typeof module==='object'&&module.exports){module.exports={answer,classify,clean,wallTime,upcoming,latestLive,validWeekly,LINKS};return;}
+  if(typeof document==='undefined'||document.getElementById('wolf-ai-chat'))return;
+  const script=document.currentScript;
+  const assetBase=new URL('.',script?.src||new URL('assets/wolf-web-ai.js',location.href));
+  const siteBase=new URL('../',assetBase);
+  const previewMode=location.protocol==='file:' && !!global.WOLF_AI_PREVIEW_DATA;
+  const cache=new Map();
+  async function getData(name){
+    if(!DATA.includes(name))return null;
+    if(previewMode)return global.WOLF_AI_PREVIEW_DATA[name]||null;
+    const now=Date.now(),old=cache.get(name);
+    if(old&&now-old.at<30000)return old.value;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+    try{
+      const response=await fetch(new URL(name,assetBase),{cache:'no-store',credentials:'omit',signal:controller.signal});
+      if(!response.ok)throw Error('Data unavailable');
+      const value=await response.json();
+      if(!value||typeof value!=='object')throw Error('Invalid public data');
+      cache.set(name,{at:now,value});
+      return value;
+    }finally{clearTimeout(timeout);}
+  }
+  async function getCommunity(){
+    if(previewMode)return null;
+    const now=Date.now(),old=cache.get('community');
+    if(old&&now-old.at<30000)return old.value;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+    try{
+      // The same public, aggregate-only source as the existing WOLF WEB SYNC.
+      const res=await fetch('https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json',{cache:'no-store',credentials:'omit',signal:controller.signal});
+      if(!res.ok)return null;
+      const d=await res.json(),at=validDate(d?.updatedAt,now);
+      if(d?.version!==1||at===null||!validCount(d.members))return null;
+      const value={at,members:d.members,vips:validCount(d.vips)?d.vips:null};
+      cache.set('community',{at:now,value});
+      return value;
+    }finally{clearTimeout(timeout);}
+  }
+  const avatar=new URL('wolf-web-ai-avatar.webp',assetBase).href;
+  const host=document.createElement('div');host.id='wolf-ai-chat';document.body.append(host);
+  const root=host.attachShadow({mode:'open'});
+  const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a;};
+  const style=el('style');style.textContent=`
+    :host{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:calc(max(15px,env(safe-area-inset-bottom)) + var(--wolf-keyboard,0px));z-index:9000;color:#f1faf3;font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;box-sizing:border-box}
+    *,*::before,*::after{box-sizing:border-box}button,input,a{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #a2ff85;outline-offset:3px}
+    .launcher{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:7px 15px 7px 9px;border-radius:20px;border:1px solid #53fc18;color:#eaffdf;background:linear-gradient(145deg,#203f2b,#0d181b 70%);box-shadow:0 0 19px #53fc1845,0 8px 26px #000b;font-weight:850;font-size:13px;letter-spacing:.015em}
+    .launcher:hover{background:#1d3828}.launcher img{width:37px;height:37px;object-fit:contain;filter:drop-shadow(0 0 6px #53fc1859);animation:wolf-awake .9s ease-out both}
+    @keyframes wolf-awake{0%{opacity:.55;transform:scale(.88)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+    .panel{position:absolute;right:0;bottom:67px;width:min(390px,calc(100vw - 30px));height:min(550px,calc(var(--wolf-view-height,100dvh) - 100px));max-height:calc(var(--wolf-view-height,100dvh) - 100px);min-height:0;border:1px solid #53fc1870;border-radius:17px;background:#0b1417;box-shadow:0 15px 44px #000d,0 0 26px #53fc181c;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+    .panel[hidden]{display:none!important}.head{display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid #345044;background:linear-gradient(115deg,#203c2e,#10191d 80%);flex:none}
+    .head img{width:45px;height:45px;object-fit:contain;filter:drop-shadow(0 0 7px #53fc1840)}.head-title{display:grid;gap:1px;flex:1;min-width:0}.head-title strong{font-size:16px;line-height:1.15;color:#f1fff0;letter-spacing:.015em}.head-title small{color:#bbd1bd;font-size:11px}.close{background:#132326;border:1px solid #42644c;border-radius:8px;color:#e7f9e5;width:34px;height:34px;font-size:17px;line-height:1;font-weight:700}
+    .messages{padding:14px 13px 9px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;scrollbar-color:#466749 #0b1417}
+    .message{margin:0;max-width:92%;padding:10px 12px;border:1px solid #355046;border-radius:12px 12px 12px 4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e2eee8;background:#182528;align-self:flex-start;line-height:1.48}
+    .message.user{align-self:flex-end;background:#20452a;border-color:#538542;border-radius:12px 12px 4px 12px;color:#edffe9}.message.notice{font-size:11px;max-width:100%;background:#101b1e;color:#b1c8b7;border-color:#283c37}
+    .message-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}.message-links a{display:inline-flex;align-items:center;min-height:32px;background:#0d1e16;border:1px solid #4b744b;border-radius:6px;padding:5px 8px;color:#aeff9b;text-decoration:none;font-size:11px;font-weight:750}.message-links a:hover{background:#203d29;border-color:#53fc18}
+    .suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:7px 13px 10px;flex:none;max-height:101px;overflow-y:auto}.suggestions button{font-size:11px;line-height:1.3;font-weight:700;border-radius:8px;padding:7px 9px;background:#142521;color:#d7fada;border:1px solid #3e6346;min-height:31px}.suggestions button:hover{border-color:#53fc18;color:#fff}
+    .status{font-size:11px;line-height:1.3;color:#b2c9b6;padding:0 13px;margin:0;min-height:0;flex:none}.status:empty{display:none}
+    form{display:flex;gap:7px;padding:12px 13px 13px;background:#101b1e;border-top:1px solid #2e443c;flex:none}input{flex:1;min-width:0;border:1px solid #405b48;border-radius:9px;padding:10px 11px;background:#071014;color:#f1fff1;font-size:13px}input::placeholder{color:#9fb6a6}input:disabled{opacity:.6}
+    .send{flex:none;padding:0 13px;min-width:43px;border-radius:9px;border:1px solid #8eff58;background:#53fc18;color:#071307;font-weight:950;font-size:17px}.send:disabled{opacity:.48;cursor:default}
+    @media(max-width:520px){:host{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--wolf-keyboard,0px))}.panel{width:calc(100vw - 24px);height:min(560px,calc(var(--wolf-view-height,100dvh) - 90px));max-height:calc(var(--wolf-view-height,100dvh) - 90px);bottom:62px}.launcher{min-height:49px}.launcher img{width:33px;height:33px}input{font-size:16px}.message{font-size:13px}.head img{width:38px;height:38px}}
+    @media(max-height:360px){.suggestions{display:none}.head{padding:7px 10px}.head img{width:28px;height:28px}form{padding:6px 9px}.messages{padding:8px}}
+    @media(prefers-reduced-motion:reduce){.launcher img{animation:none}}
+  `;
+  root.append(style);
+  const panel=el('section','panel');panel.id='wolf-assistant-panel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','wolf-assistant-title');
+  const header=el('div','head'),img=el('img');img.src=avatar;img.alt='';img.width=45;img.height=45;header.append(img);
+  const headerTitle=el('div','head-title'),title=el('strong',null,'WOLF AI');title.id='wolf-assistant-title';const subtitle=el('small');headerTitle.append(title,subtitle);header.append(headerTitle);
+  const close=el('button','close','×');close.type='button';header.append(close);panel.append(header);
+  const messages=el('div','messages');messages.setAttribute('role','log');messages.setAttribute('aria-live','polite');messages.setAttribute('aria-relevant','additions text');panel.append(messages);
+  const suggestions=el('div','suggestions');panel.append(suggestions);
+  const status=el('p','status');status.setAttribute('role','status');panel.append(status);
+  const form=el('form'),input=el('input');input.type='text';input.maxLength=280;input.autocomplete='off';input.spellcheck=true;
+  const send=el('button','send','➤');send.type='submit';send.disabled=true;form.append(input,send);panel.append(form);
+  const launcher=el('button','launcher');launcher.type='button';launcher.setAttribute('aria-controls',panel.id);launcher.setAttribute('aria-expanded','false');
+  const icon=el('img');icon.src=avatar;icon.alt='';icon.width=37;icon.height=37;launcher.append(icon,el('span',null,'WOLF AI'));root.append(panel,launcher);
+  let busy=false,started=false,lastIntent='';
+  const language=()=>document.documentElement.lang==='cs'?'cs':'sk';
+  function add(text,kind='assistant',links=[]){
+    const row=el('div','message '+kind,text);
+    if(links.length){
+      const block=el('div','message-links');
+      for(const item of links){
+        const path=LINKS[item.key];if(!path)continue;
+        const a=el('a',null,item.label);
+        const url=new URL(path,siteBase);
+        a.href=url.href;
+        if(url.protocol==='https:'&&url.origin!==siteBase.origin){a.target='_blank';a.rel='noopener noreferrer';}
+        block.append(a);
+      }
+      if(block.children.length)row.append(block);
+    }
+    messages.append(row);
+    while(messages.children.length>42)messages.firstElementChild.remove();
+    messages.scrollTop=messages.scrollHeight;
+  }
+  const SK_PROMPTS=['Kedy bude ďalší stream?','Koľko má odberateľov?','Kde nájdem Discord?','Aké sú kolekcie?'];
+  const CZ_PROMPTS=['Kdy bude další stream?','Kolik má odběratelů?','Kde najdu Discord?','Jaké jsou kolekce?'];
+  function localize(){
+    const w=words(language());
+    subtitle.textContent=w.subtitle;launcher.setAttribute('aria-label',panel.hidden?w.open:w.close);
+    close.setAttribute('aria-label',w.close);input.placeholder=w.input;input.setAttribute('aria-label',w.input);
+    send.setAttribute('aria-label',w.send);
+    if(busy)status.textContent=w.loading;
+    suggestions.replaceChildren();
+    for(const text of language()==='cs'?CZ_PROMPTS:SK_PROMPTS){
+      const b=el('button',null,text);b.type='button';b.disabled=busy;b.addEventListener('click',()=>submit(text));suggestions.append(b);
+    }
+  }
+  function setOpen(open,focus=true){
+    panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));launcher.setAttribute('aria-label',open?words(language()).close:words(language()).open);
+    if(open){
+      if(!started){started=true;add(words(language()).intro);add(words(language()).notice+(previewMode?'\n'+words(language()).preview:''),'notice');}
+      if(focus && !matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
+      messages.scrollTop=messages.scrollHeight;
+    }else if(focus)launcher.focus({preventScroll:true});
+  }
+  async function submit(raw){
+    const question=String(raw||'').trim().slice(0,280);if(!question||busy)return;
+    if(panel.hidden)setOpen(true,false);
+    add(question,'user');input.value='';busy=true;send.disabled=true;
+    for(const b of suggestions.querySelectorAll('button'))b.disabled=true;
+    const lang=language();status.textContent=words(lang).loading;
+    try{
+      const r=await answer(question,{lang,getData,preview:previewMode,lastIntent,kickExtra:global.ptWolfKickSnapshot,youtubeExtra:global.ptWolfYouTubeStats,getCommunity});
+      add(r.text,'assistant',r.links);if(r.intent!=='unknown'&&r.intent!=='hello'&&r.intent!=='thanks')lastIntent=r.intent;
+    }catch{add(words(lang).missing);}
+    finally{busy=false;status.textContent='';if(!panel.hidden&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});send.disabled=!input.value.trim();for(const b of suggestions.querySelectorAll('button'))b.disabled=false;messages.scrollTop=messages.scrollHeight;}
+  }
+  localize();
+  form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});
+  input.addEventListener('input',()=>{send.disabled=busy||!input.value.trim();});
+  launcher.addEventListener('click',()=>setOpen(panel.hidden));
+  close.addEventListener('click',()=>setOpen(false));
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();setOpen(false);}});
+  document.addEventListener('click',e=>{const a=e.target.closest?.('[data-wolf-ai-open]');if(a){e.preventDefault();setOpen(true);}});
+  function fromHash(){if(location.hash==='#wolf-ai-chat')setOpen(true,false);}
+  window.addEventListener('hashchange',fromHash);fromHash();
+  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  function updateViewport(){
+    const v=global.visualViewport;if(!v)return;
+    host.style.setProperty('--wolf-view-height',Math.round(v.height)+'px');
+    host.style.setProperty('--wolf-keyboard',Math.max(0,Math.round(global.innerHeight-v.height-v.offsetTop))+'px');
+  }
+  global.visualViewport?.addEventListener('resize',updateViewport);global.visualViewport?.addEventListener('scroll',updateViewport);updateViewport();
+})(typeof window!=='undefined'?window:globalThis);
