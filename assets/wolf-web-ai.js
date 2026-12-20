@@ -31,7 +31,6 @@
     newsFallback: 'projekty.html#novinky',
     wolfSync: 'index.html#wolf-community-sync',
     bump: 'index.html#wolf-bump-network',
-    calendar: 'vianocny-kalendar.html',
     social: 'index.html#socialne-siete',
     about: 'index.html#omne',
     directory: 'index.html#wolf-kategorie'
@@ -182,7 +181,7 @@
     if (/\bfacebook\b/.test(q)) return 'facebook';
     if (/co hra|co hraje|ake hry|jake hry|\bhry\b|\bgta\b|fortnite|mafia|ets2/.test(q)) return 'games';
     if (/o mne|o tebe|kto je ptgaming|kdo je ptgaming|ptgamingsk/.test(q)) return 'about';
-    if (/advent|vianoc|vanoc|kalendar/.test(q)) return 'calendar';
+    if (/advent|vianocn.*kalendar|vanocn.*kalendar/.test(q)) return 'calendar';
     if (/socialn|social media|platform/.test(q)) return 'social';
     if (/kategoria|kategorie|menu|navigac|webov|strank/.test(q)) return 'directory';
     if (/^(a (youtube|kick|facebook)|kolko ich je|kolik jich je|a rozvrh|a zajtra|a zitra|a dnes)$/.test(q) && last) return last;
@@ -286,7 +285,7 @@
       case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
       case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a kategóriu Hry.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a kategorii Hry.'),[l('games',tr('Hry a projekty','Hry a projekty')),l('schedule',w.linkSchedule)],intent);
       case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. WOLF EDITION je jeho značka a vlčia svorka jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. WOLF EDITION je jeho značka a vlčí smečka jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
-      case 'calendar':return result(tr('Adventný kalendár a vianočné klipy zostali dostupné ako archív.','Adventní kalendář a vánoční klipy zůstaly dostupné jako archiv.'),[l('calendar',tr('Adventný archív','Adventní archiv'))],intent);
+      case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš v sekcii Klipy.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš v sekci Klipy.'),[l('clips','Klipy a Shorts')],intent);
       case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
       case 'directory':return result(tr('V prehľade kategórií nájdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikácie a kolekcie.','V přehledu kategorií najdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikace a kolekce.'),[l('directory',w.linkDirectory)],intent);
       default:return result(tr('Na túto otázku nemám spoľahlivú pripravenú odpoveď. Skús sa opýtať na rozvrh streamov, Kick, YouTube, Discord, WOLF VIP, aplikáciu, kolekcie alebo novinky.','Na tuto otázku nemám spolehlivou připravenou odpověď. Zkus se zeptat na rozvrh streamů, Kick, YouTube, Discord, WOLF VIP, aplikaci, kolekce nebo novinky.'),[l('directory',w.linkDirectory)],intent);
