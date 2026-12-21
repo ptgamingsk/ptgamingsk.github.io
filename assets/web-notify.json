@@ -38,6 +38,24 @@
       "url": "/#wolf-web-novinky",
       "titleCz": "🎉 Překonali jsme 10 000 zhlédnutí na YouTube!",
       "descriptionCz": "PTGamingSK – WOLF EDITION dosáhl dalšího milníku! K 14. prosinci 2026 máme 10 737 zhlédnutí, 17 odběratelů a 41 publikovaných videí. Děkuji každému za sledování videí, streamů a Shorts, za odběry a podporu. Naše cesta teprve začíná! Další cíl: 20 000 zhlédnutí. 🐺💚"
+    },
+    {
+      "id": "milestone-youtube-views-20000",
+      "type": "announcement",
+      "title": "🎉 Dosiahli sme 20 000 zhliadnutí na YouTube!",
+      "description": "PTGamingSK – WOLF EDITION dosiahol ďalší míľnik! Aktuálny počet: 21 039. Ďakujeme za vašu podporu. 🐺💚",
+      "publishedAt": "2026-12-21T04:45:42.968Z",
+      "url": "/#wolf-web-novinky",
+      "titleCz": "🎉 Dosáhli jsme 20 000 zhlédnutí na YouTube!",
+      "descriptionCz": "PTGamingSK – WOLF EDITION dosáhl dalšího milníku! Aktuální počet: 21 039. Děkujeme za vaši podporu. 🐺💚"
     }
-  ]
+  ],
+  "milestones": {
+    "version": 1,
+    "achieved": {
+      "youtube-views": 20000,
+      "youtube-subscribers": 0,
+      "kick-followers": 0
+    }
+  }
 }
