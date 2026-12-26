@@ -17,8 +17,7 @@
     clips: 'klipy.html',
     community: 'komunita.html#discord',
     feedback: 'komunita.html#navrhy',
-    vote: 'komunita.html#hlasovanie',
-    history: 'komunita.html#historia-streamov',
+    history: 'https://www.youtube.com/@PTGamingSK/streams',
     vip: 'pravidla-vip-sutaze.html',
     collections: 'projekty.html#kolekcie',
     merch: 'projekty.html#produkty',
@@ -214,9 +213,9 @@
       case 'app':return result(tr('Oficiálna aplikácia PTGamingSK je dostupná ako APK pre Android. Na stránke nájdeš aj návod na pridanie webovej aplikácie na iPhone a históriu aktualizácií. Používaj iba odkazy z oficiálneho webu.','Oficiální aplikace PTGamingSK je dostupná jako APK pro Android. Na stránce najdeš i návod na přidání webové aplikace na iPhone a historii aktualizací. Používej pouze odkazy z oficiálního webu.'),[l('app',tr('Aplikácia a návod','Aplikace a návod')),l('changelog',tr('História aktualizácií','Historie aktualizací'))],intent);
       case 'software':return result(tr('WOLF SOFTWARE je kategória vlastných aplikácií a nástrojov PTGamingSK pre Windows. Aktuálne dostupné súbory a popisy sú na stránke WOLF SOFTWARE.','WOLF SOFTWARE je kategorie vlastních aplikací a nástrojů PTGamingSK pro Windows. Aktuálně dostupné soubory a popisy jsou na stránce WOLF SOFTWARE.'),[l('software','WOLF SOFTWARE')],intent);
       case 'bump':return result(tr('WOLF BUMP NETWORK je projekt na vzájomnú propagáciu Discord komunít. Aktuálnu dostupnosť si over na projektovej stránke.','WOLF BUMP NETWORK je projekt pro vzájemnou propagaci Discord komunit. Aktuální dostupnost si ověř na projektové stránce.'),[l('bump','WOLF BUMP NETWORK')],intent);
-      case 'vote':return result(tr('Hlasovanie a komunitné návrhy nájdeš na stránke Komunita.','Hlasování a komunitní návrhy najdeš na stránce Komunita.'),[l('vote',tr('Hlasovanie','Hlasování')),l('discord',w.linkDiscord)],intent);
+      case 'vote':return result(tr('Hlasovanie na webe už nie je dostupné. Návrhy na streamy môžeš poslať cez sekciu Návrhy a pripomienky.','Hlasování na webu již není dostupné. Návrhy na streamy můžeš poslat přes sekci Návrhy a připomínky.'),[l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky')),l('discord',w.linkDiscord)],intent);
       case 'feedback':return result(tr('Máš nápad pre PTGamingSK? Použi sekciu Návrhy a pripomienky alebo Discord.','Máš nápad pro PTGamingSK? Použij sekci Návrhy a připomínky nebo Discord.'),[l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky')),l('discord',w.linkDiscord)],intent);
-      case 'history':return result(tr('Históriu streamov nájdeš v komunitnej sekcii. Videá a záznamy sú aj na YouTube.','Historii streamů najdeš v komunitní sekci. Videa a záznamy jsou také na YouTube.'),[l('history',tr('História streamov','Historie streamů')),l('youtube',w.linkYoutube)],intent);
+      case 'history':return result(tr('Záznamy streamov nájdeš priamo na YouTube alebo na Kicku.','Záznamy streamů najdeš přímo na YouTube nebo na Kicku.'),[l('history',tr('Záznamy na YouTube','Záznamy na YouTube')),l('kick',w.linkKick)],intent);
       case 'schedule': {
         const [program,kick]=await Promise.all([read('stream-program.json'),read('kick-stats.json')]);
         if(!program)return result(w.missing+note,[l('schedule',w.linkSchedule),l('kick',w.linkKick)],intent);
