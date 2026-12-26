@@ -200,3 +200,63 @@ header a.wolf-logo-brand .wolf-logo-fallback{color:#f4fff4;font-size:16px;line-h
 @media(max-width:820px){header a.wolf-logo-brand img.wolf-brand-lockup{display:block;width:clamp(134px,30vw,190px)!important;max-height:50px}.wolf-2027-home .wolf-hero .wolf-logo-heading img{max-height:140px}}
 @media(max-width:520px){header a.wolf-logo-brand img.wolf-brand-lockup{display:block;width:clamp(126px,38vw,155px)!important;max-height:46px}.wolf-2027-home .wolf-hero .wolf-logo-heading img{max-height:122px}.wolf-2027-home .wolf-hero .wolf-logo-heading{margin-top:7px}.wolf-2027-home .wolf-hero .wolf-era-title{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.wolf-2027-home .wolf-hero .wolf-logo-heading img{animation:none}}
+
+/* WOLF 2027 mobile header: one-column, vertically scrollable menu. */
+@media(max-width:820px){
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready{
+    display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;
+    align-items:center;column-gap:7px;row-gap:6px;padding:9px 10px;min-width:0;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready>a.wolf-logo-brand{
+    grid-column:1;grid-row:1;width:100%;min-width:0;max-width:100%;
+    overflow:hidden;justify-content:flex-start;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready img.wolf-brand-lockup:not([hidden]){
+    display:block!important;width:min(100%,190px)!important;height:auto!important;
+    max-width:100%;max-height:46px;object-fit:contain;object-position:left center;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .wolf-logo-fallback:not([hidden]){
+    display:flex;align-items:center;min-width:0;gap:4px;white-space:normal;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .wolf-logo-fallback strong{
+    font-size:clamp(12px,3.8vw,20px);overflow-wrap:anywhere;line-height:1.05;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .wolf-logo-fallback small{font-size:7px;letter-spacing:.08em}
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .language-switch{
+    grid-column:2;grid-row:1;display:flex;margin:0;gap:3px;min-width:0;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .language-switch button{
+    padding:6px 5px;min-width:32px;min-height:36px;font-size:11px;white-space:nowrap;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .pt-mobile-menu-button{
+    grid-column:3;grid-row:1;white-space:nowrap;padding:6px 8px;min-width:0;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav{
+    grid-column:1/-1;grid-row:2;display:none;width:100%;min-width:0;max-width:100%;
+    margin:0;padding:4px 2px 6px;max-height:min(65vh,480px);
+    max-height:min(65dvh,480px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    box-sizing:border-box;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready.pt-mobile-open nav.pt-header-nav{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;
+    align-content:start;align-items:start;justify-content:stretch;gap:4px;
+    flex-wrap:nowrap;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav>a,
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav details.pt-nav-drop,
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav details.pt-nav-drop>summary{
+    width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav .pt-nav-drop[open]>.pt-nav-panel{
+    position:static;inset:auto;width:100%;max-width:100%;min-width:0;max-height:none;
+    overflow:visible;box-shadow:none;padding:6px;box-sizing:border-box;
+  }
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready nav.pt-header-nav .pt-nav-panel a{
+    width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  }
+}
+@media(max-width:360px){
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready{column-gap:5px;padding-inline:8px}
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .language-switch button{padding-inline:4px}
+  html[data-wolf-era="2027"] header .nav.pt-mobile-ready .pt-mobile-menu-button{font-size:12px;padding-inline:6px}
+}
