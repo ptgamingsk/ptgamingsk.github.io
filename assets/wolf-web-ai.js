@@ -27,7 +27,7 @@
     software: 'software/index.html',
     games: 'https://www.youtube.com/@PTGamingSK/videos',
     news: 'index.html#wolf-web-novinky',
-    wolfSync: 'index.html#wolf-community-sync',
+    wolfSync: 'wolf-web-sync.html',
     social: 'socialne-siete.html',
     about: 'omne.html',
     directory: 'index.html#wolf-kategorie'
