@@ -167,7 +167,7 @@
     if (/\b(level|levely|xp|odznak|odznaky|hodnost|uroven)\b/.test(q)) return 'visitorIdentity';
     if (/\b(kto|kdo)\b.*\b(vytvoril|vymyslel|naprogramoval|spravil|urobil|udelal|zalozil)\b.*\b(ta|te|tebe|wolf ai|asistenta|web|stranku)\b|\b(kto|kdo) (ta|te|tebe) (vytvoril|vymyslel|spravil|urobil|udelal|naprogramoval)\b|\b(kto|kdo) je (majitel|zakladatel|tvurce|tvorca)( (webu|stranky|wolf ai|wolf edition))?$/.test(q)) return 'creator';
     if (/narodenin|narozenin/.test(q)) return 'birthday';
-    if (/ticket|podpor[auy]|pomoc moder|kontakt/.test(q)) return 'support';
+    if (/\b(support|ticket|tickety|podpora|podporu|podpory|pomoc|kontakt)\b|nahlasit problem|nahlasit chybu|podat staznost|podat stiznost/.test(q)) return 'support';
     if (/\bvip\b|sutaz|soutez|pravidl/.test(q)) return 'vip';
     if (/kolek|merch|oblecen|mikina|trick|bunda|navliec|povlec|osusk|kosik|shop|obchod/.test(q)) return 'collection';
     if (/aplikac|\bapk\b|android|iphone|mobiln/.test(q)) return 'app';
@@ -236,7 +236,7 @@
       case 'creator':return result(tr('Vytvoril ma PTGamingSK, slovenský herný streamer a zakladateľ WOLF EDITION. Som jeho lokálny komunitný webový asistent a odpovedám z verejných údajov. 🐺','Vytvořil mě PTGamingSK, slovenský herní streamer a zakladatel WOLF EDITION. Jsem jeho lokální komunitní webový asistent a odpovídám z veřejných údajů. 🐺'),[l('about','O PTGamingSK')],intent);
       case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
       case 'birthday':return result(tr('Na Discord serveri PTGamingSK hľadaj kanál 🎂・narodeniny. Ak máš prístup, príkaz /narodeniny slúži na nastavenie narodenín. Ak kanál nevidíš, spýtaj sa vedenia servera.','Na Discord serveru PTGamingSK hledej kanál 🎂・narodeniny. Pokud máš přístup, příkaz /narodeniny slouží k nastavení narozenin. Pokud kanál nevidíš, zeptej se vedení serveru.'),[l('discord',w.linkDiscord)],intent);
-      case 'support':return result(tr('Pomoc a kontakt s vedením nájdeš na Discorde v kanáli 🎫・podpora. Použi ticket panel, ak je dostupný. Verejný formulár návrhov je aj na webe.','Pomoc a kontakt s vedením najdeš na Discordu v kanálu 🎫・podpora. Použij ticket panel, pokud je dostupný. Veřejný formulář návrhů je také na webu.'),[l('discord',w.linkDiscord),l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky'))],intent);
+      case 'support':return result(tr('Potrebuješ pomoc? Otvor oficiálny Discord PTGamingSK a prejdi do 🎫・podpora. Na paneli WOLF TICKETS si vyber Pomoc, Sťažnosť alebo Iné. Bot ti vytvorí súkromný ticket pre teba a vedenie. Heslá ani citlivé údaje tam neposielaj.','Potřebuješ pomoc? Otevři oficiální Discord PTGamingSK a přejdi do 🎫・podpora. Na panelu WOLF TICKETS si vyber Pomoc, Stížnost nebo Jiné. Bot ti vytvoří soukromý ticket pro tebe a vedení. Hesla ani citlivé údaje neposílej.'),[l('discord',tr('🎫 Otvoriť Discord podporu','🎫 Otevřít Discord podporu'))],intent);
       case 'vip':return result(tr('WOLF VIP je komunitná rola na Discorde. Aktuálne podmienky získania roly over u vedenia. Pravidlá VIP súťaží nájdeš na webe; bez potvrdeného oznámenia nepredpokladám, že práve prebieha súťaž.','WOLF VIP je komunitní role na Discordu. Aktuální podmínky získání role ověř u vedení. Pravidla VIP soutěží najdeš na webu; bez potvrzeného oznámení nepředpokládám, že právě probíhá soutěž.'),[l('vip',tr('VIP pravidlá','VIP pravidla')),l('discord',w.linkDiscord)],intent);
       case 'collection':return result(tr('Kolekcie zatiaľ na webe neponúkame. Predaj spustíme až po zabezpečení obchodného partnera.','Kolekce zatím na webu nenabízíme. Prodej spustíme, až budeme mít obchodního partnera.'),[],intent);
       case 'app':return result(tr('Aplikácie momentálne nie sú v hlavnej ponuke webu.','Aplikace momentálně nejsou v hlavní nabídce webu.'),[],intent);
@@ -426,8 +426,8 @@
     while(messages.children.length>42)messages.firstElementChild.remove();
     messages.scrollTop=messages.scrollHeight;
   }
-  const SK_PROMPTS=['Aké je najnovšie video?','Kedy bude ďalší stream?','Kde nájdem Discord?','Koľko má odberateľov?'];
-  const CZ_PROMPTS=['Jaké je nejnovější video?','Kdy bude další stream?','Kde najdu Discord?','Kolik má odběratelů?'];
+  const SK_PROMPTS=['Kde nájdem PTGamingSK?','Kedy bude ďalší stream?','Potrebujem podporu','Aké je najnovšie video?'];
+  const CZ_PROMPTS=['Kde najdu PTGamingSK?','Kdy bude další stream?','Potřebuji podporu','Jaké je nejnovější video?'];
   function localize(){
     const w=words(language());
     quickLabel.textContent=language()==='cs'?'Komunitní chat':'Komunitný chat';communityTitle.textContent='💬 '+quickLabel.textContent;quick.setAttribute('aria-label',quickLabel.textContent);subtitle.textContent=w.subtitle;launcher.setAttribute('aria-label',panel.hidden?w.open:w.close);
