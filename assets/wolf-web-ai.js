@@ -15,7 +15,7 @@
     stats: 'statistiky.html',
     videos: 'https://www.youtube.com/@PTGamingSK/videos',
     clips: 'https://www.youtube.com/@PTGamingSK/shorts',
-    community: 'komunita.html#discord',
+    community: 'socialne-siete.html#discord',
     feedback: 'komunita.html#navrhy',
     history: 'https://www.youtube.com/@PTGamingSK/streams',
     vip: 'pravidla-vip-sutaze.html',
