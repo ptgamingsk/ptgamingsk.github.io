@@ -7,8 +7,18 @@ service cloud.firestore {
           (request.auth.token.firebase.sign_in_provider == 'custom' &&
             request.auth.token.wolf_discord_id is string));
     }
+    // Membership approval is separate from authentication/email verification.
+    function manualMember() {
+      let path = /databases/$(database)/documents/wolfMembershipRequests/$(request.auth.uid);
+      return request.auth != null && request.auth.token.get('email', '') is string &&
+        exists(path) && get(path).data.status == 'approved' &&
+        get(path).data.email == request.auth.token.get('email', '');
+    }
+    function memberAccount() {
+      return request.auth != null && (verifiedAccount() || manualMember());
+    }
     function own(uid) {
-      return verifiedAccount() && request.auth.uid == uid;
+      return memberAccount() && request.auth.uid == uid;
     }
     function validProgress() {
       return request.resource.data.keys().hasAll(['xp', 'lastDailyAt']) &&
@@ -30,6 +40,27 @@ service cloud.firestore {
     function ownerAccount() {
       return verifiedAccount() && request.auth.uid == '31tZecrBBZWthuizmG7g4ovcLyC2';
     }
+    match /wolfMembershipRequests/{uid} {
+      // Only the signed-in requester and the verified owner can read these private requests.
+      allow get: if request.auth != null && (request.auth.uid == uid || ownerAccount());
+      allow list: if ownerAccount() && request.query.limit != null && request.query.limit <= 50;
+      allow create: if request.auth != null && request.auth.uid == uid &&
+        !verifiedAccount() &&
+        request.resource.data.keys().hasAll(['name','email','status','requestedAt']) &&
+        request.resource.data.keys().hasOnly(['name','email','status','requestedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 80 &&
+        request.resource.data.email is string && request.resource.data.email.size() > 0 &&
+        request.resource.data.email.size() <= 254 &&
+        request.resource.data.email == request.auth.token.get('email', '') &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.requestedAt == request.time;
+      allow update: if ownerAccount() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) &&
+        request.resource.data.status in ['approved','rejected'] &&
+        request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
     function expectedName() {
       let name = request.auth.token.get('name', '');
       return ownerAccount() ? 'PTGamingSK' :
@@ -50,9 +81,9 @@ service cloud.firestore {
         data.creator == ownerAccount() && rate.lastMessage == id && rate.lastSentAt == request.time;
     }
     match /wolfChat/{messageId} {
-      allow get: if verifiedAccount();
-      allow list: if verifiedAccount() && request.query.limit != null && request.query.limit <= 40;
-      allow create: if verifiedAccount() && validMessage(messageId);
+      allow get: if memberAccount();
+      allow list: if memberAccount() && request.query.limit != null && request.query.limit <= 40;
+      allow create: if memberAccount() && validMessage(messageId);
       allow update: if false;
       allow delete: if ownerAccount() || own(resource.data.uid);
     }
