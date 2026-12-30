@@ -2,7 +2,7 @@
 'use strict'
 const api=document.currentScript.dataset.room
 const target=Date.parse('2027-01-01T00:00:00+01:00')
-const phase=ms=>ms<target?'count':ms<target+3600000?'wish':'end'
+const phase=ms=>ms<target?'count':ms<target+86400000?'wish':'end'
 const format=ms=>[86400,3600,60,1].map((s,i)=>String(Math.floor((target-ms+999)/1000/s)%[100000,24,60,60][i]).padStart(2,'0'))
 const t=(sk,cz)=>document.documentElement.lang==='cs'?cz:sk
 const strip=document.querySelector('.wolf-platform-strip'),join=document.querySelector('.wolf-join')
@@ -34,9 +34,9 @@ function render(){
  box.querySelector('p').textContent=enabled?t('Prihlás sa cez Discord a získavaj XP a odznaky.','Přihlas se přes Discord a získávej XP a odznaky.'):t('Webový chat, profily a XP pripravujeme. Zatiaľ sa stretávame na Discorde.','Webový chat, profily a XP připravujeme. Zatím se potkáváme na Discordu.')
  link.textContent=enabled?t('Otvoriť chat →','Otevřít chat →'):t('Prejsť na Discord ↗','Přejít na Discord ↗')
  const now=Date.now(),state=phase(now)
- if(state==='end'){panel.remove();return}
+ if(state==='end'){last=state;panel.remove();return}
  if(!panel.isConnected)strip.after(panel)
- panel.querySelector('h2').textContent=state==='wish'?t('Šťastný nový rok 2027, vlčia svorka!','Šťastný nový rok 2027, vlčí smečko!'):t('Do roku 2027','Do roku 2027')
+ panel.querySelector('h2').textContent=state==='wish'?t('Vitajte v roku 2027, vlčia svorka!','Vítejte v roce 2027, vlčí smečko!'):t('Do roku 2027','Do roku 2027')
  timer.hidden=state==='wish'
  if(state==='wish'&&last==='count')party()
  last=state
