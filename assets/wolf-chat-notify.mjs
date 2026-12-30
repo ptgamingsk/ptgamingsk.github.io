@@ -6,7 +6,7 @@ const onChat=()=>location.pathname.endsWith('/komunitny-chat.html')||globalThis.
 const key=(kind,id=uid)=>'wolf-chat-'+kind+':'+id;
 function read(kind,id=uid){try{return localStorage.getItem(key(kind,id))||''}catch{return ''}}
 function write(kind,value,id=uid){try{localStorage.setItem(key(kind,id),value)}catch{}}
-function optedIn(){return !!uid&&read('notifications')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}
+function optedIn(){return !!uid&&read('notifications')!=='0'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}
 function updateButton(){const b=document.getElementById('chat-notify');if(!b)return;const supported=typeof Notification!=='undefined'&&typeof Notification.requestPermission==='function';b.disabled=!uid||!supported||Notification.permission==='denied';b.textContent=!supported?'Upozornenia v tomto prehliadači nie sú dostupné':Notification.permission==='denied'?'Upozornenia sú v prehliadači zablokované':optedIn()?'🔕 Vypnúť upozornenia':'🔔 Zapnúť upozornenia';}
 function bindButton(){const b=document.getElementById('chat-notify');if(!b||buttonBound)return;buttonBound=true;b.addEventListener('click',async()=>{if(!uid||typeof Notification==='undefined')return;const current=uid;if(optedIn()){write('notifications','0');updateButton();return}try{const permission=await Notification.requestPermission();if(uid===current&&permission==='granted'){write('notifications','1');updateButton()}}catch{updateButton()}});updateButton()}
 function markSeen(){if(uid&&last){write('seen',last.id);render(false)}}
