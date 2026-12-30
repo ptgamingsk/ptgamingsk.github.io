@@ -12,7 +12,7 @@
     facebook: 'https://www.facebook.com/PTGamingSK/',
     discord: 'https://discord.gg/RSHP5XMgYN',
     schedule: 'rozvrh.html',
-    stats: 'index.html#statistiky',
+    stats: 'statistiky.html',
     videos: 'https://www.youtube.com/@PTGamingSK/videos',
     clips: 'https://www.youtube.com/@PTGamingSK/shorts',
     community: 'komunita.html#discord',
