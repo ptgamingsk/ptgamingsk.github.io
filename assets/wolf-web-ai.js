@@ -27,7 +27,6 @@
     software: 'software/index.html',
     games: 'https://www.youtube.com/@PTGamingSK/videos',
     news: 'index.html#wolf-web-novinky',
-    newsFallback: 'projekty.html#novinky',
     wolfSync: 'index.html#wolf-community-sync',
     social: 'socialne-siete.html',
     about: 'omne.html',
@@ -274,7 +273,7 @@
       case 'news': {
         const news=await read('web-notify.json');
         const items=Array.isArray(news?.items)?news.items.map(x=>({title:lang==='cs'&&typeof x.titleCz==='string'?x.titleCz:x.title,at:validDate(x.publishedAt,now)})).filter(x=>x.at!==null&&typeof x.title==='string'&&x.title.trim()).sort((a,b)=>b.at-a.at).slice(0,3):[];
-        return result(items.length?tr('Najnovšie zverejnené oznámenia:','Nejnovější zveřejněná oznámení:')+'\n'+items.map(x=>'• '+x.title.slice(0,180)).join('\n')+note:tr('Novinky nájdeš v časti Novinky a oznámenia.','Novinky najdeš v části Novinky a oznámení.')+note,[l('newsFallback',w.linkNews),l('news',tr('WOLF WEB NOTIFY','WOLF WEB NOTIFY'))],intent);
+        return result(items.length?tr('Najnovšie zverejnené oznámenia:','Nejnovější zveřejněná oznámení:')+'\n'+items.map(x=>'• '+x.title.slice(0,180)).join('\n')+note:tr('Novinky nájdeš na Domove v sekcii Novinky z WOLF svorky.','Novinky najdeš na úvodní stránce v sekci Novinky z WOLF smečky.')+note,[l('news',tr('WOLF WEB NOTIFY','WOLF WEB NOTIFY'))],intent);
       }
       case 'videos': {
         const p=await read('stream-program.json'), featured=titleOf(p?.featured,lang);
