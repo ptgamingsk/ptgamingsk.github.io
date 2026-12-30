@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const root=$('wolf-community-sync');if(!root)return;
+const root=$('wolf-community-sync'),uploads=$('wolf-latest-uploads');if(!root&&!uploads&&!$('pt-hero-live'))return;
 const endpoints=[
   {url:'https://raw.githubusercontent.com/ptgamingsk/wolf-community-data/main/status.json'},
   {url:'https://api.github.com/repos/ptgamingsk/wolf-community-data/contents/status.json?ref=main',accept:'application/vnd.github.raw+json'}
@@ -26,6 +26,14 @@ function validate(d,now=Date.now()){
 }
 function render(now=Date.now()){
   const fresh=Boolean(snapshot&&now-snapshot.at<=maxAge);
+  if(uploads){
+    const show=(id,v,path)=>{const a=$(id);if(!a)return;const title=a.querySelector('strong');a.hidden=!v;if(v){a.href='https://www.youtube.com/'+path+v.id;title.textContent=v.title;}else{a.removeAttribute('href');title.textContent='';}};
+    const video=snapshot?.latestVideo||(!snapshot?.latestShort?snapshot?.video:null),short=snapshot?.latestShort?.id===video?.id?null:snapshot?.latestShort;
+    show('wolf-home-video',video,'watch?v=');show('wolf-home-short',short,'shorts/');
+    uploads.hidden=!(video||short);const time=$('wolf-home-upload-time');if(time&&snapshot)time.textContent=tr('Overené: ','Ověřeno: ')+new Date(snapshot.at).toLocaleString(document.documentElement.lang==='cs'?'cs-CZ':'sk-SK',{timeZone:'Europe/Bratislava'})+(fresh?'':tr(' · údaje môžu meškať',' · údaje se mohou opožďovat'));
+  }
+  if(!root)return;
+  
   $('wolf-sync-bot').textContent=fresh?tr('● ONLINE pri kontrole','● ONLINE při kontrole'):tr('○ Stav neoverený','○ Stav neověřený');
   $('wolf-sync-bot').style.color=fresh?'var(--green,#53fc18)':'';
   const num=n=>fresh&&n!==null&&n!==undefined?n.toLocaleString(document.documentElement.lang==='cs'?'cs-CZ':'sk-SK'):'—';
