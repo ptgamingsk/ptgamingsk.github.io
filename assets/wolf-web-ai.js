@@ -31,7 +31,7 @@
     wolfSync: 'index.html#wolf-community-sync',
     bump: 'index.html#wolf-bump-network',
     social: 'index.html#socialne-siete',
-    about: 'index.html#omne',
+    about: 'omne.html',
     directory: 'index.html#wolf-kategorie'
   });
   const clean = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
