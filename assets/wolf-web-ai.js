@@ -11,7 +11,7 @@
     youtube: 'https://www.youtube.com/@PTGamingSK',
     facebook: 'https://www.facebook.com/PTGamingSK/',
     discord: 'https://discord.gg/RSHP5XMgYN',
-    schedule: 'index.html#program-streamov',
+    schedule: 'rozvrh.html',
     stats: 'index.html#statistiky',
     videos: 'https://www.youtube.com/@PTGamingSK/videos',
     clips: 'https://www.youtube.com/@PTGamingSK/shorts',
