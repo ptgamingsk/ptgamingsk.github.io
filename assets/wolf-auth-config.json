@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "firebase": {
+    "projectId": "ptgamingsk-official",
+    "appId": null,
+    "apiKey": null,
+    "authDomain": null
+  },
+  "discordOrigin": null
+}
