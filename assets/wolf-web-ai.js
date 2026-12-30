@@ -9,6 +9,8 @@
   const LINKS = Object.freeze({
     kick: 'https://kick.com/ptgamingsk',
     youtube: 'https://www.youtube.com/@PTGamingSK',
+    roblox: 'https://www.youtube.com/@PTGamingSKRoblox',
+    twitch: 'https://www.twitch.tv/ptgamingsk',
     facebook: 'https://www.facebook.com/PTGamingSK/',
     discord: 'https://discord.gg/RSHP5XMgYN',
     schedule: 'rozvrh.html',
@@ -155,6 +157,7 @@
   const make = (text, links=[], intent='') => ({text, links, intent});
   const l = (key,label) => ({key,label});
   function classify(q, last='') {
+    if (/\b(kde|kam)\b.*\b(najdem|najdu|najst|najit|najdes|najdete|sledovat|najit|najst)\b.*\bptgamingsk\b|\b(kde|kam)\b.*\bptgamingsk\b.*\b(najdem|najdu|najst|najit|sledovat)\b/.test(q))return 'findCreator';
     // Intents are evaluated by meaning, not substring hits inside unrelated words.
     if (/^(?:(?:prajem|preji|zelam|preju) )?(dobry den|dobre rano|dobre dopoludnie|dobre dopoledne|dobre popoludnie|dobre odpoledne|dobry vecer|dobru noc|dobrou noc)( |$)/.test(q) && q.split(' ').length<=5) return 'hello';
     if (/^(ahoj|cau|zdravim|hello|nazdar|servus|ahoj wolf ai)( |$)/.test(q) && q.split(' ').length<=4) return 'hello';
@@ -300,6 +303,7 @@
       case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
       case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
       case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a videá.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a videa.'),[l('games',tr('Videá','Videa')),l('schedule',w.linkSchedule)],intent);
+      case 'findCreator':return result(tr('PTGamingSK nájdeš na Kicku, kde vysiela naživo, na YouTube s videami a Shorts, aj na jeho samostatnom Roblox kanáli. Pridaj sa k Vlčej svorke na Discorde alebo ho sleduj na Facebooku a Twitchi. 🐺','PTGamingSK najdeš na Kicku, kde vysílá živě, na YouTube s videi a Shorts i na jeho samostatném Roblox kanálu. Přidej se k Vlčí smečce na Discordu nebo ho sleduj na Facebooku a Twitchi. 🐺'),[l('kick','Kick'),l('youtube','YouTube PTGamingSK'),l('roblox','YouTube PTGamingSK ROBLOX'),l('discord','Discord'),l('facebook','Facebook'),l('twitch','Twitch')],intent);
       case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. Je zakladateľom WOLF EDITION a majiteľom WOLF AI. Vlčia svorka je jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. Je zakladatelem WOLF EDITION a majitelem WOLF AI. Vlčí smečka je jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
       case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš na YouTube.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš na YouTube.'),[l('clips','Klipy a Shorts')],intent);
       case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
@@ -355,7 +359,7 @@
     :host{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:calc(max(15px,env(safe-area-inset-bottom)) + var(--wolf-keyboard,0px));z-index:9000;color:#f1faf3;font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;box-sizing:border-box}
     *,*::before,*::after{box-sizing:border-box}button,input,a{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #a2ff85;outline-offset:3px}
     .message-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.35;font-weight:800;margin-bottom:6px;max-width:100%;overflow-wrap:anywhere}.message-name{color:#eaffdf}.message-creator{color:#ffd56a;background:#34280f;border:1px solid #9c7836;border-radius:12px;padding:2px 6px}.message-rank{color:#bcf9a5;background:#173d24;border:1px solid #497a45;border-radius:12px;padding:2px 6px}.message-rank[hidden]{display:none}
-    .launcher-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(100vw - 28px)}.community-launcher{display:flex;align-items:center;gap:7px;min-height:54px;padding:8px 13px;border:1px solid #47754a;border-radius:20px;color:#eaffdf;background:#12261e;box-shadow:0 6px 24px #0008;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}.community-launcher:hover{background:#1d3828;border-color:#53fc18}.community-launcher:focus-visible{outline:2px solid #a2ff85;outline-offset:3px}.community-launcher-icon{font-size:20px;line-height:1}@media(max-width:520px){.community-launcher{min-height:49px;padding:8px 10px;font-size:12px;border-radius:17px}}@media(max-width:340px){.community-launcher-label{display:none}.community-launcher{width:49px;justify-content:center}}.launcher{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:7px 15px 7px 9px;border-radius:20px;border:1px solid #53fc18;color:#eaffdf;background:linear-gradient(145deg,#203f2b,#0d181b 70%);box-shadow:0 0 19px #53fc1845,0 8px 26px #000b;font-weight:850;font-size:13px;letter-spacing:.015em}
+    .launcher-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(100vw - 28px)}.community-launcher{display:flex;align-items:center;gap:7px;min-height:54px;padding:8px 13px;border:1px solid #47754a;border-radius:20px;color:#eaffdf;background:#12261e;box-shadow:0 6px 24px #0008;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}.community-launcher:hover{background:#1d3828;border-color:#53fc18}.community-launcher:focus-visible{outline:2px solid #a2ff85;outline-offset:3px}.community-launcher-icon{font-size:20px;line-height:1}.community-unread{width:9px;height:9px;border-radius:50%;background:#53fc18;box-shadow:0 0 9px #53fc18;flex-shrink:0}.community-unread[hidden]{display:none!important}@media(max-width:520px){.community-launcher{min-height:49px;padding:8px 10px;font-size:12px;border-radius:17px}}@media(max-width:340px){.community-launcher-label{display:none}.community-launcher{width:49px;justify-content:center}}.launcher{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:7px 15px 7px 9px;border-radius:20px;border:1px solid #53fc18;color:#eaffdf;background:linear-gradient(145deg,#203f2b,#0d181b 70%);box-shadow:0 0 19px #53fc1845,0 8px 26px #000b;font-weight:850;font-size:13px;letter-spacing:.015em}
     .launcher:hover{background:#1d3828}.launcher img{width:37px;height:37px;object-fit:contain;filter:drop-shadow(0 0 6px #53fc1859);animation:wolf-awake .9s ease-out both}
     @keyframes wolf-awake{0%{opacity:.55;transform:scale(.88)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
     .panel{position:absolute;right:0;bottom:67px;width:min(390px,calc(100vw - 30px));height:min(550px,calc(var(--wolf-view-height,100dvh) - 100px));max-height:calc(var(--wolf-view-height,100dvh) - 100px);min-height:0;border:1px solid #53fc1870;border-radius:17px;background:#0b1417;box-shadow:0 15px 44px #000d,0 0 26px #53fc181c;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
@@ -385,7 +389,7 @@
   const form=el('form'),input=el('input');input.type='text';input.maxLength=280;input.autocomplete='off';input.spellcheck=true;
   const send=el('button','send','➤');send.type='submit';send.disabled=true;form.append(input,send);panel.append(form);
   const launcher=el('button','launcher');launcher.type='button';launcher.setAttribute('aria-controls',panel.id);launcher.setAttribute('aria-expanded','false');
-  const icon=el('img');icon.src=avatar;icon.alt='';icon.width=37;icon.height=37;launcher.append(icon,el('span',null,'WOLF AI'));const quick=el('a','community-launcher');quick.href=new URL('komunitny-chat.html',siteBase).href;quick.append(el('span','community-launcher-icon','💬'));const quickLabel=el('span','community-launcher-label','Komunitný chat');quick.append(quickLabel);quick.setAttribute('aria-label','Komunitný chat');const launcherRow=el('div','launcher-row');launcherRow.append(quick,launcher);root.append(panel,launcherRow);
+  const icon=el('img');icon.src=avatar;icon.alt='';icon.width=37;icon.height=37;launcher.append(icon,el('span',null,'WOLF AI'));const quick=el('a','community-launcher');quick.href=new URL('komunitny-chat.html',siteBase).href;quick.append(el('span','community-launcher-icon','💬'));const quickLabel=el('span','community-launcher-label','Komunitný chat');const quickUnread=el('span','community-unread');quickUnread.hidden=true;quickUnread.setAttribute('aria-hidden','true');quick.append(quickLabel,quickUnread);quick.setAttribute('aria-label','Komunitný chat');const launcherRow=el('div','launcher-row');launcherRow.append(quick,launcher);root.append(panel,launcherRow);
   const welcome=el('aside','welcome');welcome.hidden=true;welcome.setAttribute('role','status');const welcomeText=el('span'),welcomeClose=el('button','welcome-close','×');welcomeClose.type='button';welcomeClose.setAttribute('aria-label','Zavrieť privítanie');welcome.append(welcomeText,welcomeClose);root.append(welcome);
   let busy=false,started=false,lastIntent='',cachedProgress=null,cachedAt=0,cachedAuth=null;
   function ownProgress(sender){
@@ -394,6 +398,10 @@
     cachedAuth=sender;cachedAt=Date.now();cachedProgress=Promise.resolve().then(()=>global.wolfGetOwnProgress()).catch(()=>null);return cachedProgress;
   }
   const language=()=>document.documentElement.lang==='cs'?'cs':'sk';
+  let notifyModule=null;
+  function paintUnread(unread){quickUnread.hidden=!unread;quick.setAttribute('aria-label',quickLabel.textContent+(unread?(language()==='cs'?', nová zpráva':', nová správa'):''));}
+  function syncNotify(){const state=global.wolfAuthState;if(!notifyModule&&!state?.signedIn)return;if(!notifyModule)notifyModule=import('/assets/wolf-chat-notify.mjs?v=20261230-1');notifyModule.then(m=>m.syncChatNotifications(paintUnread)).catch(()=>{notifyModule=null;paintUnread(false)});}
+  global.addEventListener('wolf-auth-state',syncNotify);syncNotify();
   function add(text,kind='assistant',links=[],sender=null,progress=null){
     const row=el('div','message '+kind,text);
     if(kind==='user'){
