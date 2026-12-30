@@ -29,7 +29,7 @@
     news: 'index.html#wolf-web-novinky',
     newsFallback: 'projekty.html#novinky',
     wolfSync: 'index.html#wolf-community-sync',
-    social: 'index.html#socialne-siete',
+    social: 'socialne-siete.html',
     about: 'omne.html',
     directory: 'index.html#wolf-kategorie'
   });
