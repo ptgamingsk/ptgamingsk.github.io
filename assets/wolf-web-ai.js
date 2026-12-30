@@ -25,7 +25,7 @@
     app: 'projekty.html#aplikacia',
     changelog: 'zmeny-aplikacie.html',
     software: 'software/index.html',
-    games: 'projekty.html#hry',
+    games: 'index.html#videa',
     news: 'index.html#wolf-web-novinky',
     newsFallback: 'projekty.html#novinky',
     wolfSync: 'index.html#wolf-community-sync',
@@ -287,7 +287,7 @@
       case 'discord':return result(tr('Vlčia svorka PTGamingSK má komunitu na Discorde: oznámenia, chat, hlasovanie, VIP a WOLF AI.','Vlčí smečka PTGamingSK má komunitu na Discordu: oznámení, chat, hlasování, VIP a WOLF AI.'),[l('discord',w.linkDiscord),l('community',tr('Komunita na webe','Komunita na webu'))],intent);
       case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
       case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
-      case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a kategóriu Hry.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a kategorii Hry.'),[l('games',tr('Hry a projekty','Hry a projekty')),l('schedule',w.linkSchedule)],intent);
+      case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a videá.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a videa.'),[l('games',tr('Videá','Videa')),l('schedule',w.linkSchedule)],intent);
       case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. Je zakladateľom WOLF EDITION a majiteľom WOLF AI. Vlčia svorka je jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. Je zakladatelem WOLF EDITION a majitelem WOLF AI. Vlčí smečka je jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
       case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš v sekcii Klipy.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš v sekci Klipy.'),[l('clips','Klipy a Shorts')],intent);
       case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
