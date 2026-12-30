@@ -30,7 +30,7 @@
     latest: 'index.html#wolf-latest-uploads',
     social: 'socialne-siete.html',
     about: 'omne.html',
-    directory: 'index.html#wolf-kategorie'
+    directory: 'kategorie.html'
   });
   const clean = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const validCount = v => Number.isSafeInteger(v) && v >= 0;
