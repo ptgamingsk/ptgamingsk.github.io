@@ -9,3 +9,16 @@
 #wolf-midnight span{color:#d2e8df;font-size:12px}
 #wolf-midnight i{position:absolute;z-index:-1;background:#8aff56;width:3px;height:3px;border-radius:50%;opacity:0;box-shadow:0 0 6px #53fc18}
 @media(max-width:650px){#wolf-midnight [role=timer]{width:100%;justify-content:space-between}}
+
+
+@keyframes wolfNYIntro{0%{opacity:0;transform:translateY(28px);filter:blur(8px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes wolfNYYear{0%{opacity:0;transform:scale(.38) translateY(28px);filter:blur(12px)}62%{opacity:1;transform:scale(1.065);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes wolfNYGlow{0%,100%{text-shadow:0 0 28px #53fc18,0 6px 12px #000}50%{text-shadow:0 0 66px #e6ffac,0 0 25px #53fc18,0 6px 12px #000}}
+@keyframes wolfNYFade{from{opacity:1}to{opacity:0}}
+#wolf-newyear-banner{animation:wolfNYFade 1.4s ease 22s both}
+#wolf-newyear-banner .wolf-ny-intro{animation:wolfNYIntro 1.15s ease-out .12s both}
+#wolf-newyear-banner .wolf-ny-year{animation:wolfNYYear 1.55s cubic-bezier(.16,.84,.27,1) .48s both,wolfNYGlow 3s ease-in-out 2.2s infinite}
+#wolf-newyear-banner .wolf-ny-signature{animation:wolfNYIntro 1s ease-out 1.8s both}
+@media(prefers-reduced-motion:reduce){#wolf-newyear-banner,#wolf-newyear-banner *{animation:none!important}}
+
+.wolf-ny-sound{display:inline-block;margin-top:8px;padding:7px 12px;border:1px solid #477954;border-radius:8px;color:#e4ffdc;background:#102719;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.wolf-ny-sound[aria-pressed=true]{border-color:#53fc18}.wolf-ny-sound[hidden]{display:none}
