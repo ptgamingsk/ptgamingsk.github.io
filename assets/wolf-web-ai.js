@@ -14,7 +14,7 @@
     schedule: 'index.html#program-streamov',
     stats: 'index.html#statistiky',
     videos: 'https://www.youtube.com/@PTGamingSK/videos',
-    clips: 'klipy.html',
+    clips: 'https://www.youtube.com/@PTGamingSK/shorts',
     community: 'komunita.html#discord',
     feedback: 'komunita.html#navrhy',
     history: 'https://www.youtube.com/@PTGamingSK/streams',
@@ -283,13 +283,13 @@
         const p=await read('stream-program.json'), featured=titleOf(p?.featured,lang);
         return result(tr('YouTube je miesto pre videá, Shorts a záznamy.','YouTube je místo pro videa, Shorts a záznamy.')+(featured?'\n'+tr('Aktuálne vybrané video v programe: ','Aktuálně vybrané video v programu: ')+featured:'')+note,[l('youtube',w.linkYoutube),l('videos',tr('Sekcia videí','Sekce videí'))],intent);
       }
-      case 'clips':return result(tr('Herné klipy a Shorts nájdeš v sekcii Klipy alebo priamo na YouTube.','Herní klipy a Shorts najdeš v sekci Klipy nebo přímo na YouTube.'),[l('clips','Klipy a Shorts'),l('youtube',w.linkYoutube)],intent);
+      case 'clips':return result(tr('Herné klipy a Shorts nájdeš priamo na YouTube.','Herní klipy a Shorts najdeš přímo na YouTube.'),[l('clips','Klipy a Shorts'),l('youtube',w.linkYoutube)],intent);
       case 'discord':return result(tr('Vlčia svorka PTGamingSK má komunitu na Discorde: oznámenia, chat, hlasovanie, VIP a WOLF AI.','Vlčí smečka PTGamingSK má komunitu na Discordu: oznámení, chat, hlasování, VIP a WOLF AI.'),[l('discord',w.linkDiscord),l('community',tr('Komunita na webe','Komunita na webu'))],intent);
       case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
       case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
       case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a videá.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a videa.'),[l('games',tr('Videá','Videa')),l('schedule',w.linkSchedule)],intent);
       case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. Je zakladateľom WOLF EDITION a majiteľom WOLF AI. Vlčia svorka je jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. Je zakladatelem WOLF EDITION a majitelem WOLF AI. Vlčí smečka je jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
-      case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš v sekcii Klipy.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš v sekci Klipy.'),[l('clips','Klipy a Shorts')],intent);
+      case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš na YouTube.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš na YouTube.'),[l('clips','Klipy a Shorts')],intent);
       case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
       case 'directory':return result(tr('V prehľade kategórií nájdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikácie a kolekcie.','V přehledu kategorií najdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikace a kolekce.'),[l('directory',w.linkDirectory)],intent);
       default:return result(tr('Na túto otázku nemám spoľahlivú pripravenú odpoveď. Skús sa opýtať na rozvrh streamov, Kick, YouTube, Discord, WOLF VIP, aplikáciu, kolekcie alebo novinky.','Na tuto otázku nemám spolehlivou připravenou odpověď. Zkus se zeptat na rozvrh streamů, Kick, YouTube, Discord, WOLF VIP, aplikaci, kolekce nebo novinky.'),[l('directory',w.linkDirectory)],intent);
