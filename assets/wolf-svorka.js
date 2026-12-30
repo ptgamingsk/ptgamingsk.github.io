@@ -5,16 +5,12 @@ const target=Date.parse('2027-01-01T00:00:00+01:00')
 const phase=ms=>ms<target?'count':ms<target+86400000?'wish':'end'
 const format=ms=>[86400,3600,60,1].map((s,i)=>String(Math.floor((target-ms+999)/1000/s)%[100000,24,60,60][i]).padStart(2,'0'))
 const t=(sk,cz)=>document.documentElement.lang==='cs'?cz:sk
-const strip=document.querySelector('.wolf-platform-strip'),join=document.querySelector('.wolf-join')
-if(!strip||!join)return
-const box=document.createElement('section')
-box.className='wolf-room card'
-box.innerHTML='<h2></h2><p></p><a class="btn primary"></a>'
-box.id='wolf-room'
-join.before(box)
+const latest=document.getElementById('wolf-latest-uploads'),strip=document.querySelector('.wolf-platform-strip'),join=document.querySelector('.wolf-join'),dashboard=document.querySelector('.wolf-dashboard')
+if(!latest&&!strip)return
 const enabled=/^https:\/\/[a-z0-9.-]+\/?$/.test(api)
-const link=box.querySelector('a')
-link.href=enabled?api:'https://discord.gg/RSHP5XMgYN'
+const box=enabled?document.createElement('section'):null
+let link=null
+if(box){box.className='wolf-room card';box.innerHTML='<h2></h2><p></p><a class="btn primary"></a>';box.id='wolf-room';(join||dashboard||latest||strip).before(box);link=box.querySelector('a');link.href=api}
 const panel=document.createElement('section')
 panel.id='wolf-midnight'
 panel.innerHTML='<div><small>PTGAMINGSK · WOLF EDITION</small><h2></h2></div><div role="timer"></div>'
@@ -30,12 +26,12 @@ function party(){
 }
 let last=''
 function render(){
- box.querySelector('h2').textContent=t('Komunitný chat','Komunitní chat')
+ if(box){box.querySelector('h2').textContent=t('Komunitný chat','Komunitní chat')
  box.querySelector('p').textContent=enabled?t('Prihlás sa cez Discord a získavaj XP a odznaky.','Přihlas se přes Discord a získávej XP a odznaky.'):t('Webový chat, profily a XP pripravujeme. Zatiaľ sa stretávame na Discorde.','Webový chat, profily a XP připravujeme. Zatím se potkáváme na Discordu.')
- link.textContent=enabled?t('Otvoriť chat →','Otevřít chat →'):t('Prejsť na Discord ↗','Přejít na Discord ↗')
+ link.textContent=enabled?t('Otvoriť chat →','Otevřít chat →'):t('Prejsť na Discord ↗','Přejít na Discord ↗')}
  const now=Date.now(),state=phase(now)
  if(state==='end'){last=state;panel.remove();return}
- if(!panel.isConnected)strip.after(panel)
+ if(!panel.isConnected){if(latest)latest.before(panel);else strip.after(panel)}
  panel.querySelector('h2').textContent=state==='wish'?t('Vitajte v roku 2027, vlčia svorka!','Vítejte v roce 2027, vlčí smečko!'):t('Do roku 2027','Do roku 2027')
  timer.hidden=state==='wish'
  if(state==='wish'&&last==='count')party()
