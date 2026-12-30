@@ -27,5 +27,51 @@ service cloud.firestore {
         request.resource.data.xp == resource.data.xp + 10 &&
         resource.data.lastDailyAt.date() < request.time.date();
     }
+    function ownerAccount() {
+      return verifiedAccount() && request.auth.uid == '31tZecrBBZWthuizmG7g4ovcLyC2';
+    }
+    function expectedName() {
+      let name = request.auth.token.get('name', '');
+      return ownerAccount() ? 'PTGamingSK' :
+        (name is string && name.size() > 0 && name.size() <= 80 ? name : 'Člen svorky');
+    }
+    function progressXP(uid) {
+      let path = /databases/$(database)/documents/wolfProgress/$(uid);
+      return exists(path) ? get(path).data.xp : 0;
+    }
+    function validMessage(id) {
+      let data = request.resource.data;
+      let rate = getAfter(/databases/$(database)/documents/wolfChatLimits/$(request.auth.uid)).data;
+      return data.keys().hasAll(['uid','name','text','sentAt','xp','creator']) &&
+        data.keys().hasOnly(['uid','name','text','sentAt','xp','creator']) &&
+        data.uid == request.auth.uid && data.name == expectedName() &&
+        data.text is string && data.text.size() >= 2 && data.text.size() <= 500 &&
+        data.sentAt == request.time && data.xp is int && data.xp == progressXP(request.auth.uid) &&
+        data.creator == ownerAccount() && rate.lastMessage == id && rate.lastSentAt == request.time;
+    }
+    match /wolfChat/{messageId} {
+      allow get: if verifiedAccount();
+      allow list: if verifiedAccount() && request.query.limit != null && request.query.limit <= 40;
+      allow create: if verifiedAccount() && validMessage(messageId);
+      allow update: if false;
+      allow delete: if ownerAccount() || own(resource.data.uid);
+    }
+    function validChatRate(uid) {
+      let data = request.resource.data;
+      let path = /databases/$(database)/documents/wolfChat/$(data.lastMessage);
+      return data.keys().hasAll(['lastMessage','lastSentAt']) &&
+        data.keys().hasOnly(['lastMessage','lastSentAt']) &&
+        data.lastMessage is string && data.lastMessage.size() == 20 &&
+        data.lastSentAt == request.time && !exists(path) &&
+        getAfter(path).data.uid == uid && getAfter(path).data.sentAt == request.time;
+    }
+    match /wolfChatLimits/{uid} {
+      allow get: if own(uid);
+      allow list, delete: if false;
+      allow create: if own(uid) && validChatRate(uid);
+      allow update: if own(uid) && validChatRate(uid) &&
+        request.time >= resource.data.lastSentAt + duration.value(10, 's');
+    }
+
   }
 }
