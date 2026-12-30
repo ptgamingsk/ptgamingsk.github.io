@@ -17,11 +17,12 @@ function validate(d,now=Date.now()){
   if(!Number.isFinite(at)||at>now+120_000)return null;
   const members=count(d.members),vips=count(d.vips);
   const state=p=>typeof d.live?.[p]==='boolean'?d.live[p]:null;
-  const video=d.video&&/^[\w-]{11}$/.test(d.video.id||'')&&typeof d.video.title==='string'&&d.video.title.trim()?{id:d.video.id,title:d.video.title.slice(0,180)}:null;
+  const cleanVideo=v=>v&&/^[\w-]{11}$/.test(v.id||'')&&typeof v.title==='string'&&v.title.trim()?{id:v.id,title:v.title.slice(0,180)}:null;
+  const video=cleanVideo(d.video),latestVideo=cleanVideo(d.latestVideo),latestShort=cleanVideo(d.latestShort);
   const checked=p=>{const t=Date.parse(d.liveCheckedAt?d.liveCheckedAt[p]:d.updatedAt);return Number.isFinite(t)&&t<=now+60000?t:NaN;};
   const completed=Array.isArray(d.completedStreamDates)?d.completedStreamDates.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)):[];
   const yt=d.youtubeStats,ytAt=Date.parse(yt?.updatedAt);const youtubeStats=Number.isFinite(ytAt)&&ytAt<=now+60000&&['subscribers','views','videos'].every(k=>count(yt[k])!==null)?{subscribers:yt.subscribers,views:yt.views,videos:yt.videos,updatedAt:new Date(ytAt).toISOString()}:null;
-  return {at,members,vips:members!==null&&vips!==null&&vips<=members?vips:null,scheduleFresh:d.scheduleFresh===true,live:{Kick:state('Kick'),YouTube:state('YouTube')},kickAt:checked('Kick'),youtubeAt:checked('YouTube'),completed,youtubeStats,video};
+  return {at,members,vips:members!==null&&vips!==null&&vips<=members?vips:null,scheduleFresh:d.scheduleFresh===true,live:{Kick:state('Kick'),YouTube:state('YouTube')},kickAt:checked('Kick'),youtubeAt:checked('YouTube'),completed,youtubeStats,video,latestVideo,latestShort};
 }
 function render(now=Date.now()){
   const fresh=Boolean(snapshot&&now-snapshot.at<=maxAge);
@@ -33,9 +34,14 @@ function render(now=Date.now()){
   $('wolf-sync-schedule').textContent=fresh&&snapshot.scheduleFresh?tr('Synchronizovaný','Synchronizovaný'):tr('Neoverený','Neověřený');
   const label=p=>{const k=p==='Kick'?window.ptResolveKickLive?.(window.ptLatestKickStats,now):null;const t=p==='Kick'?snapshot?.kickAt:snapshot?.youtubeAt;const value=p==='Kick'&&window.ptResolveKickLive?k?.isLive:(Number.isFinite(t)&&now-t<=(p==='Kick'?15:25)*60000?snapshot?.live[p]:null);return typeof value==='boolean'?(value?tr('naživo','živě'):'offline'):tr('neoverené','neověřeno');};
   $('wolf-sync-live').textContent='Kick: '+label('Kick')+' · YouTube: '+label('YouTube');
-  const link=$('wolf-sync-video');
-  if(fresh&&snapshot.video){link.href='https://www.youtube.com/watch?v='+snapshot.video.id;link.textContent='🎬 '+snapshot.video.title;link.hidden=false;link.style.display='';}
-  else{link.hidden=true;link.style.display='none';link.removeAttribute('href');link.textContent='';}
+  const typed=Boolean(snapshot?.latestVideo||snapshot?.latestShort);
+  const showVideo=(id,v,prefix,path)=>{
+    const link=$(id);if(!link)return;
+    if(fresh&&v){link.href='https://www.youtube.com/'+path+v.id;link.textContent=prefix+v.title;link.hidden=false;link.style.display='';}
+    else{link.hidden=true;link.style.display='none';link.removeAttribute('href');link.textContent='';}
+  };
+  showVideo('wolf-sync-video',typed?snapshot?.latestVideo:snapshot?.video,typed?tr('🎬 Najnovšie video: ','🎬 Nejnovější video: '):'🎬 ','watch?v=');
+  showVideo('wolf-sync-short',snapshot?.latestShort?.id===snapshot?.latestVideo?.id?null:snapshot?.latestShort,tr('📱 Najnovší Short: ','📱 Nejnovější Short: '),'shorts/');
   $('wolf-sync-time').textContent=snapshot?tr('Posledná synchronizácia: ','Poslední synchronizace: ')+new Date(snapshot.at).toLocaleString(document.documentElement.lang==='cs'?'cs-CZ':'sk-SK',{timeZone:'Europe/Bratislava'})+(fresh?'':tr(' · údaje už nie sú aktuálne',' · údaje již nejsou aktuální')):tr('Zatiaľ nemáme overené údaje.','Zatím nemáme ověřené údaje.');
 }
 async function readSource(source,nonce){
