@@ -3,7 +3,34 @@ const $=id=>document.getElementById(id),isLogin=!!$('email-form'),state=Object.f
 function status(text){if($('status'))$('status').textContent=text}
 function message(error){const c=error?.code||'';if(c==='auth/popup-closed-by-user')return 'Prihlásenie bolo zrušené.';if(c==='auth/unauthorized-domain')return 'Doména ešte nie je autorizovaná v Firebase.';if(c==='auth/too-many-requests')return 'Priveľa pokusov. Skús to neskôr.';if(c==='auth/weak-password')return 'Použi silnejšie heslo.';return 'Prihlásenie sa nepodarilo. Skontroluj údaje alebo skús inú možnosť.'}
 function publish(value){window.wolfAuthState=Object.freeze(value);try{if(value.signedIn)localStorage.setItem('wolf-auth-session-hint','1');else localStorage.removeItem('wolf-auth-session-hint')}catch{};window.dispatchEvent(new Event('wolf-auth-state'));updateAccount()}
-function updateAccount(){const a=document.querySelector('[data-wolf-account]');if(!a)return;const cs=document.documentElement.lang==='cs',v=window.wolfAuthState;a.textContent=v.signedIn?(cs?'👤 Můj účet':'👤 Môj účet'):(cs?'👤 Přihlásit se':'👤 Prihlásiť sa');let out=document.getElementById('wolf-nav-signout');if(!out&&v.signedIn){out=document.createElement('button');out.type='button';out.id='wolf-nav-signout';out.style.cssText='font:inherit;color:inherit;background:transparent;border:1px solid #47754a;border-radius:8px;padding:8px;cursor:pointer';out.addEventListener('click',()=>auth&&signOut(auth).catch(()=>{}));a.after(out)}if(out){out.hidden=!v.signedIn;out.textContent=cs?'↪ Odhlásit se':'↪ Odhlásiť sa'}}
+function updateAccount(){
+ const a=document.querySelector('[data-wolf-account]');if(!a)return;
+ const cs=document.documentElement.lang==='cs',v=window.wolfAuthState;
+ let menu=document.getElementById('wolf-account-menu');
+ a.textContent=cs?'👤 Přihlásit se':'👤 Prihlásiť sa';a.style.display=v.signedIn?'none':'';
+ if(!menu&&v.signedIn){
+  const nav=a.closest('nav');if(!nav)return;
+  menu=document.createElement('details');menu.id='wolf-account-menu';menu.className='pt-nav-drop';
+  const summary=document.createElement('summary'),panel=document.createElement('div'),profile=document.createElement('a'),out=document.createElement('button');
+  panel.className='pt-nav-panel';profile.href=a.href;profile.id='wolf-nav-profile';
+  out.id='wolf-nav-signout';out.type='button';out.style.cssText='font:inherit;font-size:13px;font-weight:800;text-align:left;color:#ecffeb;background:transparent;border:0;border-radius:8px;padding:11px 12px;cursor:pointer;line-height:1.4';
+  out.addEventListener('click',async()=>{if(!auth)return;out.disabled=true;try{await signOut(auth);menu.open=false}catch{out.textContent=document.documentElement.lang==='cs'?'Zkus odhlásit znovu':'Skús odhlásiť znova'}finally{out.disabled=false}});
+  profile.addEventListener('click',()=>menu.open=false);
+  panel.append(profile,out);menu.append(summary,panel);a.after(menu);
+  const css=document.createElement('style');css.textContent='#wolf-account-menu[hidden]{display:none!important}#wolf-nav-signout:hover,#wolf-nav-signout:focus-visible{color:#071007!important;background:var(--green)!important}#wolf-nav-signout:focus-visible{outline:2px solid var(--green);outline-offset:2px}@media(min-width:821px){#wolf-account-menu>.pt-nav-panel{left:auto;right:0}}';document.head.append(css);
+  const groups=()=>[...nav.querySelectorAll('details.pt-nav-drop')];
+  menu.addEventListener('toggle',()=>{if(menu.open)groups().forEach(g=>{if(g!==menu)g.open=false})});
+  groups().filter(g=>g!==menu).forEach(g=>g.addEventListener('toggle',()=>{if(g.open)menu.open=false}));
+  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
+ }
+ if(menu){
+  menu.hidden=!v.signedIn;if(!v.signedIn)menu.open=false;
+  menu.querySelector('summary').textContent=cs?'👤 Můj účet':'👤 Môj účet';
+  menu.querySelector('#wolf-nav-profile').textContent=cs?'Můj profil':'Môj profil';
+  menu.querySelector('#wolf-nav-signout').textContent=cs?'↪ Odhlásit se':'↪ Odhlásiť sa';
+ }
+}
 new MutationObserver(updateAccount).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const base64url=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const validDiscordBase=x=>{try{const u=new URL(x);return u.protocol==='https:'&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash?u.origin:null}catch{return null}};
 async function callback(){if(!isLogin)return;const h=new URLSearchParams(location.hash.slice(1));const code=h.get('wolf_discord_code');if(!code)return;history.replaceState(null,'',location.pathname+location.search);const verifier=sessionStorage.getItem('wolf_discord_verifier');sessionStorage.removeItem('wolf_discord_verifier');if(!cfg.discordOrigin||!verifier||!/^[A-Za-z0-9_-]{43}$/.test(code)){status('Prihlásenie cez Discord vypršalo. Skús znova.');return}const r=await fetch(cfg.discordOrigin+'/discord/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier}),cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('discord exchange');const v=await r.json();if(typeof v.token!=='string')throw Error('invalid token');await signInWithCustomToken(auth,v.token)}
