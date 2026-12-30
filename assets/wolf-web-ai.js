@@ -27,7 +27,7 @@
     software: 'software/index.html',
     games: 'https://www.youtube.com/@PTGamingSK/videos',
     news: 'index.html#wolf-web-novinky',
-    wolfSync: 'wolf-web-sync.html',
+    latest: 'index.html#wolf-latest-uploads',
     social: 'socialne-siete.html',
     about: 'omne.html',
     directory: 'index.html#wolf-kategorie'
@@ -80,7 +80,7 @@
       linkSchedule:'Rozvrh streamů', linkStats:'Statistiky kanálů', linkNews:'Novinky na webu',
       linkDiscord:'Připojit se na Discord', linkDirectory:'Kategorie webu',
       title:'WOLF AI', subtitle:'Komunitní asistent', open:'Otevřít chat WOLF AI', close:'Zavřít chat',
-      intro:'Ahoj! Jsem WOLF AI, komunitní asistent PTGamingSK. Zeptej se na streamy, statistiky, Discord, aplikace nebo kolekce.',
+      intro:'Ahoj! Vítej ve vlčí smečce! Jsem WOLF AI. Ukážu ti nejnovější videa, Shorts a rozvrh živých vysílání.',
       notice:'Odpovídám z veřejných údajů webu. Nejsem generativní AI a zprávy nikam neodesílám.',
       input:'Napiš otázku…', send:'Odeslat zprávu', loading:'Načítám údaje…', today:'Dnes', tomorrow:'Zítra'
     } : {
@@ -97,7 +97,7 @@
       linkSchedule:'Rozvrh streamov', linkStats:'Štatistiky kanálov', linkNews:'Novinky na webe',
       linkDiscord:'Pridať sa na Discord', linkDirectory:'Kategórie webu',
       title:'WOLF AI', subtitle:'Komunitný asistent', open:'Otvoriť chat WOLF AI', close:'Zavrieť chat',
-      intro:'Ahoj! Som WOLF AI, komunitný asistent PTGamingSK. Opýtaj sa na streamy, štatistiky, Discord, aplikácie alebo kolekcie.',
+      intro:'Ahoj! Vitaj vo vlčej svorke! Som WOLF AI. Ukážem ti najnovšie videá, Shorty a rozvrh živých vysielaní.',
       notice:'Odpovedám z verejných údajov webu. Nie som generatívna AI a správy nikam neodosielam.',
       input:'Napíš otázku…', send:'Odoslať správu', loading:'Načítavam údaje…', today:'Dnes', tomorrow:'Zajtra'
     };
@@ -203,11 +203,11 @@
     const note=ctx.preview?'\n'+w.preview:'';
     const intent=classify(q,ctx.lastIntent);
     switch(intent){
-      case 'hello':return result(w.intro,[],intent);
+      case 'hello':return result(w.intro,[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
       case 'thanks':return result(tr('Rád pomôžem, vlčia svorka! 🐺','Rád pomůžu, vlčí smečko! 🐺'),[],intent);
       case 'visitorIdentity':return result(tr('Tvoju identitu na verejnom webe neviem overiť, pretože chat nevyžaduje prihlásenie. Ak myslíš PTGamingSK, je to slovenský herný streamer, tvorca WOLF EDITION a majiteľ WOLF AI. 🐺','Tvou identitu na veřejném webu nemohu ověřit, protože chat nevyžaduje přihlášení. Pokud myslíš PTGamingSK, je to slovenský herní streamer, tvůrce WOLF EDITION a majitel WOLF AI. 🐺'),[l('about','O PTGamingSK')],intent);
       case 'creator':return result(tr('Vytvoril ma PTGamingSK, slovenský herný streamer a zakladateľ WOLF EDITION. Som jeho lokálny komunitný webový asistent a odpovedám z verejných údajov. 🐺','Vytvořil mě PTGamingSK, slovenský herní streamer a zakladatel WOLF EDITION. Jsem jeho lokální komunitní webový asistent a odpovídám z veřejných údajů. 🐺'),[l('about','O PTGamingSK')],intent);
-      case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('wolfSync',tr('WOLF WEB SYNC','WOLF WEB SYNC'))],intent);
+      case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
       case 'birthday':return result(tr('Na Discord serveri PTGamingSK hľadaj kanál 🎂・narodeniny. Ak máš prístup, príkaz /narodeniny slúži na nastavenie narodenín. Ak kanál nevidíš, spýtaj sa vedenia servera.','Na Discord serveru PTGamingSK hledej kanál 🎂・narodeniny. Pokud máš přístup, příkaz /narodeniny slouží k nastavení narozenin. Pokud kanál nevidíš, zeptej se vedení serveru.'),[l('discord',w.linkDiscord)],intent);
       case 'support':return result(tr('Pomoc a kontakt s vedením nájdeš na Discorde v kanáli 🎫・podpora. Použi ticket panel, ak je dostupný. Verejný formulár návrhov je aj na webe.','Pomoc a kontakt s vedením najdeš na Discordu v kanálu 🎫・podpora. Použij ticket panel, pokud je dostupný. Veřejný formulář návrhů je také na webu.'),[l('discord',w.linkDiscord),l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky'))],intent);
       case 'vip':return result(tr('WOLF VIP je komunitná rola na Discorde. Aktuálne podmienky získania roly over u vedenia. Pravidlá VIP súťaží nájdeš na webe; bez potvrdeného oznámenia nepredpokladám, že práve prebieha súťaž.','WOLF VIP je komunitní role na Discordu. Aktuální podmínky získání role ověř u vedení. Pravidla VIP soutěží najdeš na webu; bez potvrzeného oznámení nepředpokládám, že právě probíhá soutěž.'),[l('vip',tr('VIP pravidlá','VIP pravidla')),l('discord',w.linkDiscord)],intent);
@@ -264,21 +264,13 @@
         }
         return result((lines.length?w.data+':\n'+lines.join('\n\n'):w.missing)+note,[l('stats',w.linkStats)],intent);
       }
-      case 'members': {
-        const snapshot=ctx.community || (ctx.getCommunity ? await ctx.getCommunity().catch(()=>null) : null);
-        const valid=snapshot&&Number.isFinite(snapshot.at)&&now-snapshot.at<=6*60000&&snapshot.at<=now+120000&&validCount(snapshot.members);
-        const text=valid?tr('Podľa poslednej synchronizácie Discord: ','Podle poslední synchronizace Discord: ')+nFmt(snapshot.members,lang)+tr(' členov',' členů')+(validCount(snapshot.vips)&&snapshot.vips<=snapshot.members?' · '+nFmt(snapshot.vips,lang)+' VIP':'')+'\n'+w.check+': '+dateFmt(snapshot.at,lang):tr('Aktuálny počet členov sa mi nepodarilo overiť. Pozri si verejný prehľad WOLF WEB SYNC alebo Discord.','Aktuální počet členů se mi nepodařilo ověřit. Podívej se na veřejný přehled WOLF WEB SYNC nebo Discord.');
-        return result(text+note,[l('wolfSync','WOLF WEB SYNC'),l('discord',w.linkDiscord)],intent);
-      }
+      case 'members':return result(tr('Prehľad WOLF WEB SYNC je určený pre majiteľa. Viac o komunite nájdeš na Discorde.','Přehled WOLF WEB SYNC je určen majiteli. Více o komunitě najdeš na Discordu.'),[l('discord',w.linkDiscord)],intent);
       case 'news': {
         const news=await read('web-notify.json');
         const items=Array.isArray(news?.items)?news.items.map(x=>({title:lang==='cs'&&typeof x.titleCz==='string'?x.titleCz:x.title,at:validDate(x.publishedAt,now)})).filter(x=>x.at!==null&&typeof x.title==='string'&&x.title.trim()).sort((a,b)=>b.at-a.at).slice(0,3):[];
         return result(items.length?tr('Najnovšie zverejnené oznámenia:','Nejnovější zveřejněná oznámení:')+'\n'+items.map(x=>'• '+x.title.slice(0,180)).join('\n')+note:tr('Novinky nájdeš na Domove v sekcii Novinky z WOLF svorky.','Novinky najdeš na úvodní stránce v sekci Novinky z WOLF smečky.')+note,[l('news',tr('WOLF WEB NOTIFY','WOLF WEB NOTIFY'))],intent);
       }
-      case 'videos': {
-        const p=await read('stream-program.json'), featured=titleOf(p?.featured,lang);
-        return result(tr('YouTube je miesto pre videá, Shorts a záznamy.','YouTube je místo pro videa, Shorts a záznamy.')+(featured?'\n'+tr('Aktuálne vybrané video v programe: ','Aktuálně vybrané video v programu: ')+featured:'')+note,[l('youtube',w.linkYoutube),l('videos',tr('Sekcia videí','Sekce videí'))],intent);
-      }
+      case 'videos':return result(tr('Vitaj vo vlčej svorke! Najnovšie vydané video a Short nájdeš na Domove. Pozri si aj rozvrh vysielania, všetky videá a záznamy.','Vítej ve vlčí smečce! Nejnovější vydané video a Short najdeš na úvodní stránce. Podívej se i na rozvrh vysílání, všechna videa a záznamy.'),[l('latest',tr('Najnovšie video a Short','Nejnovější video a Short')),l('videos',tr('Všetky videá','Všechna videa')),l('schedule',w.linkSchedule),l('history',tr('Záznamy streamov','Záznamy streamů'))],intent);
       case 'clips':return result(tr('Herné klipy a Shorts nájdeš priamo na YouTube.','Herní klipy a Shorts najdeš přímo na YouTube.'),[l('clips','Klipy a Shorts'),l('youtube',w.linkYoutube)],intent);
       case 'discord':return result(tr('Vlčia svorka PTGamingSK má komunitu na Discorde: oznámenia, chat, hlasovanie, VIP a WOLF AI.','Vlčí smečka PTGamingSK má komunitu na Discordu: oznámení, chat, hlasování, VIP a WOLF AI.'),[l('discord',w.linkDiscord),l('community',tr('Vlčia svorka','Vlčí smečka'))],intent);
       case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
@@ -354,6 +346,7 @@
     .send{flex:none;padding:0 13px;min-width:43px;border-radius:9px;border:1px solid #8eff58;background:#53fc18;color:#071307;font-weight:950;font-size:17px}.send:disabled{opacity:.48;cursor:default}
     @media(max-width:520px){:host{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--wolf-keyboard,0px))}.panel{width:calc(100vw - 24px);height:min(560px,calc(var(--wolf-view-height,100dvh) - 90px));max-height:calc(var(--wolf-view-height,100dvh) - 90px);bottom:62px}.launcher{min-height:49px}.launcher img{width:33px;height:33px}input{font-size:16px}.message{font-size:13px}.head img{width:38px;height:38px}}
     @media(max-height:360px){.suggestions{display:none}.head{padding:7px 10px}.head img{width:28px;height:28px}form{padding:6px 9px}.messages{padding:8px}}
+    .welcome{position:absolute;bottom:calc(100% + 10px);right:0;width:min(290px,calc(100vw - 28px));padding:13px 36px 13px 14px;border:1px solid #53fc18;border-radius:13px;background:#142521;color:#f1fff0;box-shadow:0 6px 24px #0008;font-size:14px;line-height:1.45}.welcome[hidden]{display:none!important}.welcome-close{position:absolute;right:5px;top:5px;border:0;background:transparent;color:#d8eed7;font-size:21px;line-height:1.2;padding:4px 8px;cursor:pointer}
     @media(prefers-reduced-motion:reduce){.launcher img{animation:none}}
   `;
   root.append(style);
@@ -368,6 +361,7 @@
   const send=el('button','send','➤');send.type='submit';send.disabled=true;form.append(input,send);panel.append(form);
   const launcher=el('button','launcher');launcher.type='button';launcher.setAttribute('aria-controls',panel.id);launcher.setAttribute('aria-expanded','false');
   const icon=el('img');icon.src=avatar;icon.alt='';icon.width=37;icon.height=37;launcher.append(icon,el('span',null,'WOLF AI'));root.append(panel,launcher);
+  const welcome=el('aside','welcome');welcome.hidden=true;welcome.setAttribute('role','status');const welcomeText=el('span'),welcomeClose=el('button','welcome-close','×');welcomeClose.type='button';welcomeClose.setAttribute('aria-label','Zavrieť privítanie');welcome.append(welcomeText,welcomeClose);root.append(welcome);
   let busy=false,started=false,lastIntent='';
   const language=()=>document.documentElement.lang==='cs'?'cs':'sk';
   function add(text,kind='assistant',links=[]){
@@ -388,13 +382,14 @@
     while(messages.children.length>42)messages.firstElementChild.remove();
     messages.scrollTop=messages.scrollHeight;
   }
-  const SK_PROMPTS=['Kedy bude ďalší stream?','Koľko má odberateľov?','Kde nájdem Discord?','Aké sú kolekcie?'];
-  const CZ_PROMPTS=['Kdy bude další stream?','Kolik má odběratelů?','Kde najdu Discord?','Jaké jsou kolekce?'];
+  const SK_PROMPTS=['Aké je najnovšie video?','Kedy bude ďalší stream?','Kde nájdem Discord?','Koľko má odberateľov?'];
+  const CZ_PROMPTS=['Jaké je nejnovější video?','Kdy bude další stream?','Kde najdu Discord?','Kolik má odběratelů?'];
   function localize(){
     const w=words(language());
     subtitle.textContent=w.subtitle;launcher.setAttribute('aria-label',panel.hidden?w.open:w.close);
     close.setAttribute('aria-label',w.close);input.placeholder=w.input;input.setAttribute('aria-label',w.input);
     send.setAttribute('aria-label',w.send);
+    welcomeText.textContent=language()==='cs'?'🐺 Vítej ve vlčí smečce! Zeptej se mě na videa a streamy.':'🐺 Vitaj vo vlčej svorke! Opýtaj sa ma na videá a streamy.';
     if(busy)status.textContent=w.loading;
     suggestions.replaceChildren();
     for(const text of language()==='cs'?CZ_PROMPTS:SK_PROMPTS){
@@ -402,9 +397,10 @@
     }
   }
   function setOpen(open,focus=true){
+    if(open)welcome.hidden=true;
     panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));launcher.setAttribute('aria-label',open?words(language()).close:words(language()).open);
     if(open){
-      if(!started){started=true;add(words(language()).intro);add(words(language()).notice+(previewMode?'\n'+words(language()).preview:''),'notice');}
+      if(!started){started=true;add(words(language()).intro,'assistant',[{key:'latest',label:language()==='cs'?'Nejnovější videa':'Najnovšie videá'},{key:'schedule',label:language()==='cs'?'Rozvrh vysílání':'Rozvrh vysielania'}]);add(words(language()).notice+(previewMode?'\n'+words(language()).preview:''),'notice');}
       if(focus && !matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
       messages.scrollTop=messages.scrollHeight;
     }else if(focus)launcher.focus({preventScroll:true});
@@ -422,6 +418,9 @@
     finally{busy=false;status.textContent='';if(!panel.hidden&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});send.disabled=!input.value.trim();for(const b of suggestions.querySelectorAll('button'))b.disabled=false;messages.scrollTop=messages.scrollHeight;}
   }
   localize();
+  welcomeClose.addEventListener('click',()=>{welcome.hidden=true;});
+  let greeted=false;try{greeted=sessionStorage.getItem('wolf-welcome-seen')==='1';}catch{}
+  if(!greeted)setTimeout(()=>{if(!panel.hidden)return;welcome.hidden=false;try{sessionStorage.setItem('wolf-welcome-seen','1');}catch{}setTimeout(()=>{welcome.hidden=true},10000)},1700);
   form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});
   input.addEventListener('input',()=>{send.disabled=busy||!input.value.trim();});
   launcher.addEventListener('click',()=>setOpen(panel.hidden));
