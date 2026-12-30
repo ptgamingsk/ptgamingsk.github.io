@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "firebase": {
+    "apiKey": "AIzaSyDo59M5mbPO8T6C9N0n9F5mXemb-KkV7dk",
+    "authDomain": "ptgamingskweb.firebaseapp.com",
+    "projectId": "ptgamingskweb",
+    "storageBucket": "ptgamingskweb.firebasestorage.app",
+    "messagingSenderId": "233620561549",
+    "appId": "1:233620561549:web:d6a0e685e17a151b7eccc4"
+  },
+  "discordOrigin": null
+}
