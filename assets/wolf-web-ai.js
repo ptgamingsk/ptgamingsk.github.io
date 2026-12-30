@@ -402,7 +402,7 @@
   const language=()=>document.documentElement.lang==='cs'?'cs':'sk';
   let notifyModule=null;
   function paintUnread(unread){quickUnread.hidden=!unread;quick.setAttribute('aria-label',quickLabel.textContent+(unread?(language()==='cs'?', nová zpráva':', nová správa'):''));}
-  function syncNotify(){const state=global.wolfAuthState;if(!notifyModule&&!state?.signedIn)return;if(!notifyModule)notifyModule=import('/assets/wolf-chat-notify.mjs?v=20261230-2');notifyModule.then(m=>m.syncChatNotifications(paintUnread)).catch(()=>{notifyModule=null;paintUnread(false)});}
+  function syncNotify(){const state=global.wolfAuthState;if(!notifyModule&&!state?.signedIn)return;if(!notifyModule)notifyModule=import('/assets/wolf-chat-notify.mjs?v=20261230-3');notifyModule.then(m=>m.syncChatNotifications(paintUnread)).catch(()=>{notifyModule=null;paintUnread(false)});}
   global.addEventListener('wolf-auth-state',syncNotify);syncNotify();global.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===communityFrame?.contentWindow&&e.data?.type==='wolf-chat-close')setCommunityOpen(false)});
   function add(text,kind='assistant',links=[],sender=null,progress=null){
     const row=el('div','message '+kind,text);
