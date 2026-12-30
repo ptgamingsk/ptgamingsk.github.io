@@ -1,4 +1,4 @@
-/* WOLF AI WEB ASSISTANT 1.0 — local, deterministic community assistant.
+/* WOLF AI WEB ASSISTANT 1.1 — local, deterministic community assistant.
  * Messages stay in the browser; public website JSON is read only when needed.
  * No external AI API, credentials, tracking, cookies, or stored conversation.
  */
@@ -158,6 +158,9 @@
     // Intents are evaluated by meaning, not substring hits inside unrelated words.
     if (/^(ahoj|cau|dobry den|dobre rano|dobry vecer|zdravim|hello|nazdar|servus|ahoj wolf ai)( |$)/.test(q) && q.split(' ').length<=4) return 'hello';
     if (/^(dakujem|dik|diky|dekuji|dekuju|vdaka|super|vdacny|parada)( |$)/.test(q) && q.split(' ').length<=4) return 'thanks';
+    // A public, anonymous visitor is not an authenticated Discord member or owner.
+    if (/\b(vies|vis|poznas|poznate)\b.*\b(kto som|kdo jsem|kto ti pise|kdo ti pise)\b|\b(kto som|kdo jsem|poznas ma|poznas me|poznate me|poznate ma|ako sa volam|jak se jmenuji|jak se jmenuju)\b|^(ja )?(som|jsem) ptgamingsk\b/.test(q)) return 'visitorIdentity';
+    if (/\b(kto|kdo)\b.*\b(vytvoril|vymyslel|naprogramoval|spravil|urobil|udelal|zalozil)\b.*\b(ta|te|tebe|wolf ai|asistenta|web|stranku)\b|\b(kto|kdo) (ta|te|tebe) (vytvoril|vymyslel|spravil|urobil|udelal|naprogramoval)\b|\b(kto|kdo) je (majitel|zakladatel|tvurce|tvorca)( (webu|stranky|wolf ai|wolf edition))?$/.test(q)) return 'creator';
     if (/narodenin|narozenin/.test(q)) return 'birthday';
     if (/ticket|podpor[auy]|pomoc moder|kontakt/.test(q)) return 'support';
     if (/\bvip\b|sutaz|soutez|pravidl/.test(q)) return 'vip';
@@ -205,6 +208,8 @@
     switch(intent){
       case 'hello':return result(w.intro,[],intent);
       case 'thanks':return result(tr('Rád pomôžem, vlčia svorka! 🐺','Rád pomůžu, vlčí smečko! 🐺'),[],intent);
+      case 'visitorIdentity':return result(tr('Tvoju identitu na verejnom webe neviem overiť, pretože chat nevyžaduje prihlásenie. Ak myslíš PTGamingSK, je to slovenský herný streamer, tvorca WOLF EDITION a majiteľ WOLF AI. 🐺','Tvou identitu na veřejném webu nemohu ověřit, protože chat nevyžaduje přihlášení. Pokud myslíš PTGamingSK, je to slovenský herní streamer, tvůrce WOLF EDITION a majitel WOLF AI. 🐺'),[l('about','O PTGamingSK')],intent);
+      case 'creator':return result(tr('Vytvoril ma PTGamingSK, slovenský herný streamer a zakladateľ WOLF EDITION. Som jeho lokálny komunitný webový asistent a odpovedám z verejných údajov. 🐺','Vytvořil mě PTGamingSK, slovenský herní streamer a zakladatel WOLF EDITION. Jsem jeho lokální komunitní webový asistent a odpovídám z veřejných údajů. 🐺'),[l('about','O PTGamingSK')],intent);
       case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('wolfSync',tr('WOLF WEB SYNC','WOLF WEB SYNC'))],intent);
       case 'birthday':return result(tr('Na Discord serveri PTGamingSK hľadaj kanál 🎂・narodeniny. Ak máš prístup, príkaz /narodeniny slúži na nastavenie narodenín. Ak kanál nevidíš, spýtaj sa vedenia servera.','Na Discord serveru PTGamingSK hledej kanál 🎂・narodeniny. Pokud máš přístup, příkaz /narodeniny slouží k nastavení narozenin. Pokud kanál nevidíš, zeptej se vedení serveru.'),[l('discord',w.linkDiscord)],intent);
       case 'support':return result(tr('Pomoc a kontakt s vedením nájdeš na Discorde v kanáli 🎫・podpora. Použi ticket panel, ak je dostupný. Verejný formulár návrhov je aj na webe.','Pomoc a kontakt s vedením najdeš na Discordu v kanálu 🎫・podpora. Použij ticket panel, pokud je dostupný. Veřejný formulář návrhů je také na webu.'),[l('discord',w.linkDiscord),l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky'))],intent);
@@ -283,7 +288,7 @@
       case 'kick':return result(tr('Hlavné živé vysielanie PTGamingSK sleduj na Kicku. Aktuálny rozvrh nájdeš na webe.','Hlavní živé vysílání PTGamingSK sleduj na Kicku. Aktuální rozvrh najdeš na webu.'),[l('kick',w.linkKick),l('schedule',w.linkSchedule)],intent);
       case 'facebook':return result(tr('Na Facebooku nájdeš herné momenty a krátke videá PTGamingSK.','Na Facebooku najdeš herní momenty a krátká videa PTGamingSK.'),[l('facebook',w.linkFacebook)],intent);
       case 'games':return result(tr('PTGamingSK tvorí herný obsah, príbehové hry a streamy. Presný výber hier sa môže meniť; pozri si aktuálny rozvrh a kategóriu Hry.','PTGamingSK tvoří herní obsah, příběhové hry a streamy. Přesný výběr her se může měnit; podívej se na aktuální rozvrh a kategorii Hry.'),[l('games',tr('Hry a projekty','Hry a projekty')),l('schedule',w.linkSchedule)],intent);
-      case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. WOLF EDITION je jeho značka a vlčia svorka jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. WOLF EDITION je jeho značka a vlčí smečka jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
+      case 'about':return result(tr('PTGamingSK je slovenský herný streamer a tvorca digitálneho obsahu. Je zakladateľom WOLF EDITION a majiteľom WOLF AI. Vlčia svorka je jeho komunita.','PTGamingSK je slovenský herní streamer a tvůrce digitálního obsahu. Je zakladatelem WOLF EDITION a majitelem WOLF AI. Vlčí smečka je jeho komunita.'),[l('about',tr('O PTGamingSK','O PTGamingSK'))],intent);
       case 'calendar':return result(tr('Adventný kalendár už nie je súčasťou webu WOLF 2027. Herné klipy a Shorts nájdeš v sekcii Klipy.','Adventní kalendář již není součástí webu WOLF 2027. Herní klipy a Shorts najdeš v sekci Klipy.'),[l('clips','Klipy a Shorts')],intent);
       case 'social':return result(tr('PTGamingSK pôsobí hlavne na Kicku, YouTube, Discorde a Facebooku.','PTGamingSK působí hlavně na Kicku, YouTube, Discordu a Facebooku.'),[l('social',tr('Sociálne siete','Sociální sítě'))],intent);
       case 'directory':return result(tr('V prehľade kategórií nájdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikácie a kolekcie.','V přehledu kategorií najdeš hry, streamy, novinky, komunitu, WOLF systémy, aplikace a kolekce.'),[l('directory',w.linkDirectory)],intent);
