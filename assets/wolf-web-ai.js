@@ -354,6 +354,7 @@
   const style=el('style');style.textContent=`
     :host{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:calc(max(15px,env(safe-area-inset-bottom)) + var(--wolf-keyboard,0px));z-index:9000;color:#f1faf3;font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;box-sizing:border-box}
     *,*::before,*::after{box-sizing:border-box}button,input,a{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #a2ff85;outline-offset:3px}
+    .message-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.35;font-weight:800;margin-bottom:6px;max-width:100%;overflow-wrap:anywhere}.message-name{color:#eaffdf}.message-creator{color:#ffd56a;background:#34280f;border:1px solid #9c7836;border-radius:12px;padding:2px 6px}.message-rank{color:#bcf9a5;background:#173d24;border:1px solid #497a45;border-radius:12px;padding:2px 6px}.message-rank[hidden]{display:none}
     .launcher{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:7px 15px 7px 9px;border-radius:20px;border:1px solid #53fc18;color:#eaffdf;background:linear-gradient(145deg,#203f2b,#0d181b 70%);box-shadow:0 0 19px #53fc1845,0 8px 26px #000b;font-weight:850;font-size:13px;letter-spacing:.015em}
     .launcher:hover{background:#1d3828}.launcher img{width:37px;height:37px;object-fit:contain;filter:drop-shadow(0 0 6px #53fc1859);animation:wolf-awake .9s ease-out both}
     @keyframes wolf-awake{0%{opacity:.55;transform:scale(.88)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
@@ -386,10 +387,21 @@
   const launcher=el('button','launcher');launcher.type='button';launcher.setAttribute('aria-controls',panel.id);launcher.setAttribute('aria-expanded','false');
   const icon=el('img');icon.src=avatar;icon.alt='';icon.width=37;icon.height=37;launcher.append(icon,el('span',null,'WOLF AI'));root.append(panel,launcher);
   const welcome=el('aside','welcome');welcome.hidden=true;welcome.setAttribute('role','status');const welcomeText=el('span'),welcomeClose=el('button','welcome-close','×');welcomeClose.type='button';welcomeClose.setAttribute('aria-label','Zavrieť privítanie');welcome.append(welcomeText,welcomeClose);root.append(welcome);
-  let busy=false,started=false,lastIntent='';
+  let busy=false,started=false,lastIntent='',cachedProgress=null,cachedAt=0,cachedAuth=null;
+  function ownProgress(sender){
+    if(!sender?.signedIn||!sender.verified||typeof global.wolfGetOwnProgress!=='function')return Promise.resolve(null);
+    if(cachedAuth===sender&&cachedProgress&&Date.now()-cachedAt<60000)return cachedProgress;
+    cachedAuth=sender;cachedAt=Date.now();cachedProgress=Promise.resolve().then(()=>global.wolfGetOwnProgress()).catch(()=>null);return cachedProgress;
+  }
   const language=()=>document.documentElement.lang==='cs'?'cs':'sk';
-  function add(text,kind='assistant',links=[]){
+  function add(text,kind='assistant',links=[],sender=null,progress=null){
     const row=el('div','message '+kind,text);
+    if(kind==='user'){
+      const meta=el('div','message-meta'),name=el('span','message-name',sender?.signedIn?String(sender.name||'Člen svorky').slice(0,40):(language()==='cs'?'Ty (host)':'Ty (hosť)'));meta.append(name);
+      if(sender?.verified&&sender.owner===true)meta.append(el('span','message-creator','👑 TVORCA WOLF EDITION'));
+      const rank=el('span','message-rank');rank.hidden=true;meta.append(rank);row.prepend(meta);
+      if(progress)progress.then(p=>{if(global.wolfAuthState!==sender||!row.isConnected||!Number.isSafeInteger(p?.level)||p.level<1||!validCount(p.xp)||p.level!==1+Math.floor(p.xp/100))return;rank.textContent='🐺 Level '+p.level;rank.hidden=false}).catch(()=>{});
+    }
     if(links.length){
       const block=el('div','message-links');
       for(const item of links){
@@ -432,11 +444,11 @@
   async function submit(raw){
     const question=String(raw||'').trim().slice(0,280);if(!question||busy)return;
     if(panel.hidden)setOpen(true,false);
-    add(question,'user');input.value='';busy=true;send.disabled=true;
+    const sender=global.wolfAuthState,progress=ownProgress(sender);add(question,'user',[],sender,progress);input.value='';busy=true;send.disabled=true;
     for(const b of suggestions.querySelectorAll('button'))b.disabled=true;
     const lang=language();status.textContent=words(lang).loading;
     try{
-      const r=await answer(question,{lang,getData,preview:previewMode,lastIntent,kickExtra:global.ptWolfKickSnapshot,youtubeExtra:global.ptWolfYouTubeStats,getCommunity,auth:global.wolfAuthState,getProgress:global.wolfGetOwnProgress});
+      const r=await answer(question,{lang,getData,preview:previewMode,lastIntent,kickExtra:global.ptWolfKickSnapshot,youtubeExtra:global.ptWolfYouTubeStats,getCommunity,auth:sender,getProgress:()=>progress});
       add(r.text,'assistant',r.links);if(r.intent!=='unknown'&&r.intent!=='hello'&&r.intent!=='thanks')lastIntent=r.intent;
     }catch{add(words(lang).missing);}
     finally{busy=false;status.textContent='';if(!panel.hidden&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});send.disabled=!input.value.trim();for(const b of suggestions.querySelectorAll('button'))b.disabled=false;messages.scrollTop=messages.scrollHeight;}
