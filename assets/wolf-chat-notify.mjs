@@ -2,7 +2,7 @@ import{getApp}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import{getAuth}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import{getFirestore,collection,query,orderBy,limit,onSnapshot}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 let uid='',stop=null,last=null,initial=true,render=()=>{},generation=0,buttonBound=false;
-const onChat=()=>location.pathname.endsWith('/komunitny-chat.html');
+const onChat=()=>location.pathname.endsWith('/komunitny-chat.html')||globalThis.wolfChatPanelOpen===true;
 const key=(kind,id=uid)=>'wolf-chat-'+kind+':'+id;
 function read(kind,id=uid){try{return localStorage.getItem(key(kind,id))||''}catch{return ''}}
 function write(kind,value,id=uid){try{localStorage.setItem(key(kind,id),value)}catch{}}
@@ -12,6 +12,6 @@ function bindButton(){const b=document.getElementById('chat-notify');if(!b||butt
 function markSeen(){if(uid&&last){write('seen',last.id);render(false)}}
 function notification(m){if(!optedIn()||read('notified')===m.id)return;write('notified',m.id);try{const n=new Notification('Vlčia svorka – nová správa',{body:'Niekto pridal správu do komunitného chatu.',tag:'wolf-community-new',icon:'/assets/pwa-icon-192.png'});n.onclick=()=>{window.focus();location.assign('/komunitny-chat.html');n.close()}}catch{}}
 export function syncChatNotifications(callback){render=callback;bindButton();let auth,user;try{auth=getAuth(getApp());user=auth.currentUser}catch{}const verified=window.wolfAuthState?.signedIn&&window.wolfAuthState?.verified&&user;if(!verified){if(stop)stop();stop=null;uid='';last=null;generation++;render(false);updateButton();return}if(uid===user.uid&&stop){updateButton();return}if(stop)stop();uid=user.uid;last=null;initial=true;generation++;const run=generation,me=uid;render(false);updateButton();const db=getFirestore(auth.app);stop=onSnapshot(query(collection(db,'wolfChat'),orderBy('sentAt','desc'),limit(1)),snap=>{if(generation!==run||uid!==me||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;if(snap.empty){last=null;render(false);initial=false;return}const doc=snap.docs[0];last={id:doc.id,sender:doc.data().uid};if(onChat()&&document.visibilityState==='visible'){markSeen();initial=false;return}const seen=read('seen');if(!seen){write('seen',last.id);render(false);initial=false;return}const unread=last.id!==seen&&last.sender!==me;render(unread);if(unread&&!initial)notification(last);initial=false;},()=>{if(run===generation){render(false);stop=null}})}
-document.addEventListener('visibilitychange',()=>{if(onChat()&&document.visibilityState==='visible')markSeen()});window.addEventListener('storage',e=>{if(uid&&e.key===key('seen')&&last){render(last.id!==read('seen')&&last.sender!==uid)}if(uid&&e.key===key('notifications'))updateButton()});
+window.addEventListener('wolf-chat-panel',()=>{if(onChat()&&document.visibilityState==='visible')markSeen()});document.addEventListener('visibilitychange',()=>{if(onChat()&&document.visibilityState==='visible')markSeen()});window.addEventListener('storage',e=>{if(uid&&e.key===key('seen')&&last){render(last.id!==read('seen')&&last.sender!==uid)}if(uid&&e.key===key('notifications'))updateButton()});
 window.addEventListener('pagehide',()=>{if(stop)stop();stop=null;generation++});
 window.addEventListener('pageshow',e=>{if(e.persisted)syncChatNotifications(render)});
