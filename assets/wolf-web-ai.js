@@ -28,6 +28,7 @@
     games: 'https://www.youtube.com/@PTGamingSK/videos',
     news: 'index.html#wolf-web-novinky',
     latest: 'index.html#wolf-latest-uploads',
+    login: 'prihlasenie.html',
     social: 'socialne-siete.html',
     about: 'omne.html',
     directory: 'kategorie.html'
@@ -215,7 +216,13 @@
         return result(greeting,[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
       }
       case 'thanks':return result(tr('Rád pomôžem, vlčia svorka! 🐺','Rád pomůžu, vlčí smečko! 🐺'),[],intent);
-      case 'visitorIdentity':return result(tr('Tvoju identitu na verejnom webe neviem overiť, pretože chat nevyžaduje prihlásenie. Ak myslíš PTGamingSK, je to slovenský herný streamer, tvorca WOLF EDITION a majiteľ WOLF AI. 🐺','Tvou identitu na veřejném webu nemohu ověřit, protože chat nevyžaduje přihlášení. Pokud myslíš PTGamingSK, je to slovenský herní streamer, tvůrce WOLF EDITION a majitel WOLF AI. 🐺'),[l('about','O PTGamingSK')],intent);
+      case 'visitorIdentity': {
+        const a=ctx.auth;
+        if(a?.signedIn&&a.verified&&a.owner===true)return result(tr('Vitaj, PTGamingSK! 🐺 Spoznal som tvoj overený prihlasovací účet. Si tvorca WOLF EDITION a majiteľ WOLF AI.','Vítej, PTGamingSK! 🐺 Rozpoznal jsem tvůj ověřený přihlašovací účet. Jsi tvůrce WOLF EDITION a majitel WOLF AI.'),[],intent);
+        if(a?.signedIn&&a.verified)return result(tr('Si prihlásený člen Vlčej svorky s menom ','Jsi přihlášený člen Vlčí smečky se jménem ')+String(a.name||'').slice(0,40)+'. 🐺',[],intent);
+        if(a?.signedIn)return result(tr('Si prihlásený, ale ešte potvrď svoj e-mail.','Jsi přihlášený, ale ještě potvrď svůj e-mail.'),[l('login',tr('Môj účet','Můj účet'))],intent);
+        return result(tr('Tvoju identitu ako hosťa neviem overiť. Ak chceš, prihlás sa. PTGamingSK je tvorca webu a majiteľ WOLF AI.','Tvou identitu jako hosta nemohu ověřit. Pokud chceš, přihlas se. PTGamingSK je tvůrce webu a majitel WOLF AI.'),[l('login',tr('Prihlásiť sa','Přihlásit se')),l('about','O PTGamingSK')],intent);
+      }
       case 'creator':return result(tr('Vytvoril ma PTGamingSK, slovenský herný streamer a zakladateľ WOLF EDITION. Som jeho lokálny komunitný webový asistent a odpovedám z verejných údajov. 🐺','Vytvořil mě PTGamingSK, slovenský herní streamer a zakladatel WOLF EDITION. Jsem jeho lokální komunitní webový asistent a odpovídám z veřejných údajů. 🐺'),[l('about','O PTGamingSK')],intent);
       case 'assistant':return result(tr('Som WOLF AI – lokálny komunitný asistent PTGamingSK. Vyhľadávam pripravené odpovede a verejné údaje webu. Nie som generatívny model a tvoje otázky neodosielam na server.','Jsem WOLF AI – lokální komunitní asistent PTGamingSK. Vyhledávám připravené odpovědi a veřejné údaje webu. Nejsem generativní model a tvé otázky neodesílám na server.'),[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
       case 'birthday':return result(tr('Na Discord serveri PTGamingSK hľadaj kanál 🎂・narodeniny. Ak máš prístup, príkaz /narodeniny slúži na nastavenie narodenín. Ak kanál nevidíš, spýtaj sa vedenia servera.','Na Discord serveru PTGamingSK hledej kanál 🎂・narodeniny. Pokud máš přístup, příkaz /narodeniny slouží k nastavení narozenin. Pokud kanál nevidíš, zeptej se vedení serveru.'),[l('discord',w.linkDiscord)],intent);
@@ -422,7 +429,7 @@
     for(const b of suggestions.querySelectorAll('button'))b.disabled=true;
     const lang=language();status.textContent=words(lang).loading;
     try{
-      const r=await answer(question,{lang,getData,preview:previewMode,lastIntent,kickExtra:global.ptWolfKickSnapshot,youtubeExtra:global.ptWolfYouTubeStats,getCommunity});
+      const r=await answer(question,{lang,getData,preview:previewMode,lastIntent,kickExtra:global.ptWolfKickSnapshot,youtubeExtra:global.ptWolfYouTubeStats,getCommunity,auth:global.wolfAuthState});
       add(r.text,'assistant',r.links);if(r.intent!=='unknown'&&r.intent!=='hello'&&r.intent!=='thanks')lastIntent=r.intent;
     }catch{add(words(lang).missing);}
     finally{busy=false;status.textContent='';if(!panel.hidden&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});send.disabled=!input.value.trim();for(const b of suggestions.querySelectorAll('button'))b.disabled=false;messages.scrollTop=messages.scrollHeight;}
