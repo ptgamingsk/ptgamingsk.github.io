@@ -29,7 +29,6 @@
     news: 'index.html#wolf-web-novinky',
     newsFallback: 'projekty.html#novinky',
     wolfSync: 'index.html#wolf-community-sync',
-    bump: 'index.html#wolf-bump-network',
     social: 'index.html#socialne-siete',
     about: 'omne.html',
     directory: 'index.html#wolf-kategorie'
@@ -167,7 +166,6 @@
     if (/kolek|merch|oblecen|mikina|trick|bunda|navliec|povlec|osusk|kosik|shop|obchod/.test(q)) return 'collection';
     if (/aplikac|\bapk\b|android|iphone|mobiln/.test(q)) return 'app';
     if (/wolf software|pc cleaner|program pre windows|programy pre windows|softver/.test(q)) return 'software';
-    if (/wolf bump|\bbump\b/.test(q)) return 'bump';
     if (/hlasovan|hlasovat|navrh|pripomien|napad|napady/.test(q)) return /hlasov/.test(q)?'vote':'feedback';
     if (/histori.*stream|zaznam.*stream|predosle stream|minule stream/.test(q)) return 'history';
     if (/kolko.*clen|kolik.*clen|clenov|clenu|pocet clen/.test(q)) return 'members';
@@ -217,7 +215,6 @@
       case 'collection':return result(tr('Na webe nájdeš WOLF EDITION 2026 (14 produktov, plus pripravované posteľné návliečky) a koncept NOČNÁ SVORKA 2027 (mikina, tričko a podložka pod myš). Predaj a platby zatiaľ nie sú spustené; ceny v katalógu sú plánované.','Na webu najdeš WOLF EDITION 2026 (14 produktů plus připravované povlečení) a koncept NOČNÁ SVORKA 2027 (mikina, tričko a podložka pod myš). Prodej a platby zatím nejsou spuštěny; ceny v katalogu jsou plánované.'),[l('collections',tr('Všetky kolekcie','Všechny kolekce')),l('merch',tr('Katalóg 2026','Katalog 2026')),l('night','NOČNÁ SVORKA 2027')],intent);
       case 'app':return result(tr('Oficiálna aplikácia PTGamingSK je dostupná ako APK pre Android. Na stránke nájdeš aj návod na pridanie webovej aplikácie na iPhone a históriu aktualizácií. Používaj iba odkazy z oficiálneho webu.','Oficiální aplikace PTGamingSK je dostupná jako APK pro Android. Na stránce najdeš i návod na přidání webové aplikace na iPhone a historii aktualizací. Používej pouze odkazy z oficiálního webu.'),[l('app',tr('Aplikácia a návod','Aplikace a návod')),l('changelog',tr('História aktualizácií','Historie aktualizací'))],intent);
       case 'software':return result(tr('WOLF SOFTWARE je kategória vlastných aplikácií a nástrojov PTGamingSK pre Windows. Aktuálne dostupné súbory a popisy sú na stránke WOLF SOFTWARE.','WOLF SOFTWARE je kategorie vlastních aplikací a nástrojů PTGamingSK pro Windows. Aktuálně dostupné soubory a popisy jsou na stránce WOLF SOFTWARE.'),[l('software','WOLF SOFTWARE')],intent);
-      case 'bump':return result(tr('WOLF BUMP NETWORK je projekt na vzájomnú propagáciu Discord komunít. Aktuálnu dostupnosť si over na projektovej stránke.','WOLF BUMP NETWORK je projekt pro vzájemnou propagaci Discord komunit. Aktuální dostupnost si ověř na projektové stránce.'),[l('bump','WOLF BUMP NETWORK')],intent);
       case 'vote':return result(tr('Hlasovanie na webe už nie je dostupné. Návrhy na streamy môžeš poslať cez sekciu Návrhy a pripomienky.','Hlasování na webu již není dostupné. Návrhy na streamy můžeš poslat přes sekci Návrhy a připomínky.'),[l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky')),l('discord',w.linkDiscord)],intent);
       case 'feedback':return result(tr('Máš nápad pre PTGamingSK? Použi sekciu Návrhy a pripomienky alebo Discord.','Máš nápad pro PTGamingSK? Použij sekci Návrhy a připomínky nebo Discord.'),[l('feedback',tr('Návrhy a pripomienky','Návrhy a připomínky')),l('discord',w.linkDiscord)],intent);
       case 'history':return result(tr('Záznamy streamov nájdeš priamo na YouTube alebo na Kicku.','Záznamy streamů najdeš přímo na YouTube nebo na Kicku.'),[l('history',tr('Záznamy na YouTube','Záznamy na YouTube')),l('kick',w.linkKick)],intent);
