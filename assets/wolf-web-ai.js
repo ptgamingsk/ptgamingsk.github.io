@@ -154,7 +154,8 @@
   const l = (key,label) => ({key,label});
   function classify(q, last='') {
     // Intents are evaluated by meaning, not substring hits inside unrelated words.
-    if (/^(ahoj|cau|dobry den|dobre rano|dobry vecer|zdravim|hello|nazdar|servus|ahoj wolf ai)( |$)/.test(q) && q.split(' ').length<=4) return 'hello';
+    if (/^(?:(?:prajem|preji|zelam|preju) )?(dobry den|dobre rano|dobre dopoludnie|dobre dopoledne|dobre popoludnie|dobre odpoledne|dobry vecer|dobru noc|dobrou noc)( |$)/.test(q) && q.split(' ').length<=5) return 'hello';
+    if (/^(ahoj|cau|zdravim|hello|nazdar|servus|ahoj wolf ai)( |$)/.test(q) && q.split(' ').length<=4) return 'hello';
     if (/^(dakujem|dik|diky|dekuji|dekuju|vdaka|super|vdacny|parada)( |$)/.test(q) && q.split(' ').length<=4) return 'thanks';
     // A public, anonymous visitor is not an authenticated Discord member or owner.
     if (/\b(vies|vis|poznas|poznate)\b.*\b(kto som|kdo jsem|kto ti pise|kdo ti pise)\b|\b(kto som|kdo jsem|poznas ma|poznas me|poznate me|poznate ma|ako sa volam|jak se jmenuji|jak se jmenuju)\b|^(ja )?(som|jsem) ptgamingsk\b/.test(q)) return 'visitorIdentity';
@@ -203,7 +204,16 @@
     const note=ctx.preview?'\n'+w.preview:'';
     const intent=classify(q,ctx.lastIntent);
     switch(intent){
-      case 'hello':return result(w.intro,[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
+      case 'hello': {
+        let greeting=w.intro;
+        if(/\bdobry den\b/.test(q))greeting=tr('Dobrý deň prajem! 🐺 Vitajte vo Vlčej svorke. Ako vám môžem pomôcť?','Dobrý den přeji! 🐺 Vítejte ve Vlčí smečce. Jak vám mohu pomoci?');
+        else if(/\bdobre rano\b/.test(q))greeting=tr('Dobré ráno! 🐺 Vitajte vo Vlčej svorke. Ako vám môžem pomôcť?','Dobré ráno! 🐺 Vítejte ve Vlčí smečce. Jak vám mohu pomoci?');
+        else if(/\bdobry vecer\b/.test(q))greeting=tr('Dobrý večer! 🐺 Ako vám môžem pomôcť?','Dobrý večer! 🐺 Jak vám mohu pomoci?');
+        else if(/\bdobr[eu]\b.*\b(noc)\b/.test(q)||/\bdobrou noc\b/.test(q))greeting=tr('Dobrú noc! 🐺 Ďakujeme za návštevu.','Dobrou noc! 🐺 Děkujeme za návštěvu.');
+        else if(/dopoludnie|dopoledne|popoludnie|odpoledne/.test(q))greeting=tr('Pekný deň prajem! 🐺 Ako vám môžem pomôcť?','Hezký den přeji! 🐺 Jak vám mohu pomoci?');
+        else if(/^zdravim\b/.test(q))greeting=tr('Zdravím! 🐺 Vitajte vo Vlčej svorke. Ako vám môžem pomôcť?','Zdravím! 🐺 Vítejte ve Vlčí smečce. Jak vám mohu pomoci?');
+        return result(greeting,[l('latest',tr('Najnovšie videá','Nejnovější videa')),l('schedule',w.linkSchedule)],intent);
+      }
       case 'thanks':return result(tr('Rád pomôžem, vlčia svorka! 🐺','Rád pomůžu, vlčí smečko! 🐺'),[],intent);
       case 'visitorIdentity':return result(tr('Tvoju identitu na verejnom webe neviem overiť, pretože chat nevyžaduje prihlásenie. Ak myslíš PTGamingSK, je to slovenský herný streamer, tvorca WOLF EDITION a majiteľ WOLF AI. 🐺','Tvou identitu na veřejném webu nemohu ověřit, protože chat nevyžaduje přihlášení. Pokud myslíš PTGamingSK, je to slovenský herní streamer, tvůrce WOLF EDITION a majitel WOLF AI. 🐺'),[l('about','O PTGamingSK')],intent);
       case 'creator':return result(tr('Vytvoril ma PTGamingSK, slovenský herný streamer a zakladateľ WOLF EDITION. Som jeho lokálny komunitný webový asistent a odpovedám z verejných údajov. 🐺','Vytvořil mě PTGamingSK, slovenský herní streamer a zakladatel WOLF EDITION. Jsem jeho lokální komunitní webový asistent a odpovídám z veřejných údajů. 🐺'),[l('about','O PTGamingSK')],intent);
