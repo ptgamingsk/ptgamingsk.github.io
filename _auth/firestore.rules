@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedAccount() {
+      return request.auth != null &&
+        (request.auth.token.email_verified == true ||
+          (request.auth.token.firebase.sign_in_provider == 'custom' &&
+            request.auth.token.wolf_discord_id is string));
+    }
+    function own(uid) {
+      return verifiedAccount() && request.auth.uid == uid;
+    }
+    function validProgress() {
+      return request.resource.data.keys().hasAll(['xp', 'lastDailyAt']) &&
+        request.resource.data.keys().hasOnly(['xp', 'lastDailyAt']) &&
+        request.resource.data.xp is int &&
+        request.resource.data.lastDailyAt == request.time;
+    }
+    match /wolfProgress/{uid} {
+      allow get: if own(uid);
+      allow list, delete: if false;
+      allow create: if own(uid) && validProgress() &&
+        request.resource.data.xp == 10;
+      allow update: if own(uid) && validProgress() &&
+        resource.data.xp is int && resource.data.xp >= 10 &&
+        resource.data.lastDailyAt is timestamp &&
+        request.resource.data.xp == resource.data.xp + 10 &&
+        resource.data.lastDailyAt.date() < request.time.date();
+    }
+  }
+}
