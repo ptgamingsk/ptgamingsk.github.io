@@ -8,9 +8,20 @@ const hash=x=>createHash('sha256').update(x).digest('hex')
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava'})
 const ranks=[[1,'🐾 Vlčie mláďa'],[5,'🐺 Mladý vlk'],[10,'🛡️ Strážca svorky'],[20,'⚔️ Vlčí bojovník'],[35,'👑 Alfa vlk'],[50,'💎 WOLF LEGEND']]
 const fail=(code,msg)=>{throw Object.assign(new Error(msg),{status:code})}
-export function build(env,request=fetch,now=Date.now){
+export function build(env,request=fetch,now=Date.now,verifyGoogle){
  const {ORIGIN,CLIENT_ID,CLIENT_SECRET,GUILD_ID,VIP_ROLE,OWNER_ID,DB}=env
  if(!/^https:\/\/[a-z0-9.-]+$/.test(ORIGIN)||!CLIENT_SECRET||!DB||![CLIENT_ID,GUILD_ID,VIP_ROLE,OWNER_ID].every(x=>/^\d{16,22}$/.test(x)))throw Error('Skontroluj nastavenia služby')
+ const {GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET}=env
+ const googleEnabled=!!(GOOGLE_CLIENT_ID&&GOOGLE_CLIENT_SECRET)
+ if((GOOGLE_CLIENT_ID||GOOGLE_CLIENT_SECRET)&&(!googleEnabled||!GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com')))throw Error('Neplatné nastavenie Google prihlásenia')
+ const googleRedirect=ORIGIN+'/callback/google'
+ let googleClient
+ async function validateGoogle(idToken){
+  if(verifyGoogle)return verifyGoogle(idToken,GOOGLE_CLIENT_ID)
+  if(!googleClient){const {OAuth2Client}=await import('google-auth-library');googleClient=new OAuth2Client(GOOGLE_CLIENT_ID)}
+  const ticket=await googleClient.verifyIdToken({idToken,audience:GOOGLE_CLIENT_ID})
+  return ticket.getPayload()
+ }
  const db=new DatabaseSync(DB)
  db.exec(`PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS auth(k TEXT PRIMARY KEY,uid TEXT,expires INTEGER);
@@ -18,7 +29,7 @@ export function build(env,request=fetch,now=Date.now){
  CREATE TABLE IF NOT EXISTS chat(n INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,body TEXT,t INTEGER);`)
  const sql=q=>db.prepare(q), asset=f=>readFileSync(new URL(f,import.meta.url))
  const files={'/':['text/html',asset('room.html')],'/room.js':['text/javascript',asset('room.js')],'/room.css':['text/css',asset('room.css')]}
- const profile=u=>{const level=Math.min(50,1+Math.floor(u.xp/100));return {name:u.name,avatar:u.avatar,vip:!!u.vip,level,badge:ranks.filter(([l])=>l<=level).at(-1)[1],owner:u.id===OWNER_ID}}
+ const profile=u=>{const level=Math.min(50,1+Math.floor(u.xp/100)),google=u.id.startsWith('google:');return {name:u.name,avatar:u.avatar,vip:!google&&!!u.vip,level,badge:ranks.filter(([l])=>l<=level).at(-1)[1],owner:!google&&u.id===OWNER_ID,provider:google?'google':'discord'}}
  const redirect=ORIGIN+'/callback'
  async function discord(path,opts){
   const r=await request('https://discord.com/api/v10/'+path,{...opts,signal:AbortSignal.timeout(8000)})
@@ -31,12 +42,39 @@ export function build(env,request=fetch,now=Date.now){
   res.setHeader('X-Content-Type-Options','nosniff')
   const json=(data,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data))}
   const go=location=>{res.writeHead(303,{location});res.end()}
-  const cookie=(k,v,s)=>res.setHeader('Set-Cookie','__Host-'+k+'='+v+'; Secure; HttpOnly; Path=/; SameSite=Lax; Max-Age='+s)
+  const cookie=(k,v,s)=>{const previous=res.getHeader('Set-Cookie')||[];res.setHeader('Set-Cookie',[...[].concat(previous),'__Host-'+k+'='+v+'; Secure; HttpOnly; Path=/; SameSite=Lax; Max-Age='+s])}
   const read=k=>(req.headers.cookie||'').split('; ').find(x=>x.startsWith('__Host-'+k+'='))?.split('=')[1]||''
   try{
    const url=new URL(req.url,ORIGIN),p=url.pathname,t=now(),get=req.method==='GET'
    if(get&&Object.hasOwn(files,p)){res.writeHead(200,{'Content-Type':files[p][0]+'; charset=utf-8'});return res.end(files[p][1])}
    if(!get&&(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers['content-type']!=='application/json'))fail(403,'Neplatná požiadavka')
+   if(get&&p==='/providers')return json({discord:true,google:googleEnabled})
+   if(get&&p==='/login/google'){
+    if(!googleEnabled)fail(404,'Google prihlásenie zatiaľ nie je dostupné.')
+    const state=key(),nonce=key(),verifier=key()
+    const challenge=createHash('sha256').update(verifier).digest('base64url')
+    cookie('google-flow',[state,nonce,verifier].join('.'),300)
+    return go('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:googleRedirect,response_type:'code',scope:'openid profile',state,nonce,code_challenge:challenge,code_challenge_method:'S256',access_type:'online',prompt:'select_account'}))
+   }
+   if(get&&p==='/callback/google'){
+    if(!googleEnabled)fail(404,'Google prihlásenie zatiaľ nie je dostupné.')
+    const [state,nonce,verifier]=read('google-flow').split('.'),code=url.searchParams.get('code')
+    cookie('google-flow','',0)
+    if(![state,nonce,verifier].every(x=>/^[a-f0-9]{64}$/.test(x||''))||state!==url.searchParams.get('state')||!code||code.length>4096)return go('/?error=1')
+    try{
+     const tr=await request('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:GOOGLE_CLIENT_ID,client_secret:GOOGLE_CLIENT_SECRET,grant_type:'authorization_code',code,code_verifier:verifier,redirect_uri:googleRedirect}),signal:AbortSignal.timeout(8000)})
+     if(!tr.ok)return go('/?error=1')
+     const token=await tr.json()
+     if(typeof token.id_token!=='string'||token.id_token.length>12000)return go('/?error=1')
+     const a=await validateGoogle(token.id_token)
+     if(!a||a.nonce!==nonce||typeof a.sub!=='string'||!/^[A-Za-z0-9_-]{1,255}$/.test(a.sub))return go('/?error=1')
+     const uid='google:'+a.sub
+     const name=(typeof a.name==='string'?a.name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60):'')||'Člen svorky'
+     sql('INSERT INTO users(id,name,avatar,vip) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name,avatar=excluded.avatar,vip=0').run(uid,name,'')
+     const k=key();sql('DELETE FROM auth WHERE expires<=? OR uid=?').run(t,uid)
+     sql('INSERT INTO auth VALUES(?,?,?)').run(hash(k),uid,t+3600000);cookie('wolf',k,3600);return go('/')
+    }catch{return go('/?error=1')}
+   }
    if(get&&p==='/login'){
     const state=key();cookie('state',state,300)
     return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:CLIENT_ID,redirect_uri:redirect,response_type:'code',scope:'identify guilds.members.read',state}))
@@ -57,7 +95,7 @@ export function build(env,request=fetch,now=Date.now){
     }catch{return go('/?error=1')}
    }
    const k=hash(read('wolf')),u=sql('SELECT users.* FROM users JOIN auth ON uid=id WHERE k=? AND expires>?').get(k,t)
-   if(!u)fail(401,'Prihlás sa cez Discord.')
+   if(!u)fail(401,'Najprv sa prihlás.')
    if(!get&&p==='/logout'){sql('DELETE FROM auth WHERE k=?').run(k);cookie('wolf','',0);return json({ok:true})}
    if(get&&p==='/room'){
     const d=day.format(t)
