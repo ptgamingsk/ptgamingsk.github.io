@@ -292,9 +292,9 @@ function playBurst(){
  if(!audioCtx||audioCtx.state!=='running')return;
  const t=audioCtx.currentTime,src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain(),low=audioCtx.createOscillator(),bass=audioCtx.createGain();
  src.buffer=noise;filter.type='lowpass';filter.frequency.setValueAtTime(1700,t);filter.frequency.exponentialRampToValueAtTime(110,t+.65);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.19,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.75);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.75);
  src.connect(filter).connect(gain).connect(audioCtx.destination);src.start(t);src.stop(t+.8);
- low.type='sine';low.frequency.setValueAtTime(96,t);low.frequency.exponentialRampToValueAtTime(37,t+.4);bass.gain.setValueAtTime(.0001,t);bass.gain.exponentialRampToValueAtTime(.11,t+.02);bass.gain.exponentialRampToValueAtTime(.0001,t+.55);low.connect(bass).connect(audioCtx.destination);low.start(t);low.stop(t+.6);
+ low.type='sine';low.frequency.setValueAtTime(96,t);low.frequency.exponentialRampToValueAtTime(37,t+.4);bass.gain.setValueAtTime(.0001,t);bass.gain.exponentialRampToValueAtTime(.065,t+.02);bass.gain.exponentialRampToValueAtTime(.0001,t+.55);low.connect(bass).connect(audioCtx.destination);low.start(t);low.stop(t+.6);
 }
 document.getElementById('preview-start-sound').addEventListener('click',async ()=>{
  try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.8),audioCtx.sampleRate);const n=noise.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;}await audioCtx.resume();}catch(e){console.warn('Zvuk nie je dostupný',e)}
@@ -311,9 +311,9 @@ function party(){
  resize();window.addEventListener('resize',resize)
  const began=performance.now(),duration=22000;let lastLaunch=-1000,previous=began
  function launch(){rockets.push({x:random(width*.08,width*.92),y:height+10,goal:random(height*.12,height*.52),vx:random(-1.5,1.5),vy:-random(8,12),color:colors[Math.floor(Math.random()*colors.length)]})}
- function explode(r){playBurst();const count=width<600?34:52;for(let i=0;i<count;i++){const a=i/count*Math.PI*2+random(-.09,.09),v=random(1.7,5.6);if(sparks.length<480)sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,decay:random(.012,.024),color:i%11===0?'#ffffff':r.color,size:random(1.2,2.4)})}}
+ function explode(r){playBurst();const count=width<600?48:76;for(let i=0;i<count;i++){const a=i/count*Math.PI*2+random(-.09,.09),v=random(1.7,5.6);if(sparks.length<(width<600?650:1200))sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,decay:random(.012,.024),color:i%11===0?'#ffffff':r.color,size:random(1.2,2.4)})}}
  function frame(now){const age=now-began,dt=Math.min(2,(now-previous)/16.67);previous=now;ctx.clearRect(0,0,width,height)
-  if(age<duration-3500&&age-lastLaunch>600){launch();if(age%2300<650)launch();lastLaunch=age}
+  if(age<duration-3500&&age-lastLaunch>330){launch();launch();if(age%1700<420)launch();lastLaunch=age}
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i],x=r.x,y=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;ctx.globalAlpha=.85;ctx.strokeStyle=r.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(r.x,r.y);ctx.stroke();if(r.y<=r.goal){explode(r);rockets.splice(i,1)}}
   for(let i=sparks.length-1;i>=0;i--){const p=sparks[i],x=p.x,y=p.y;p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.046*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=p.decay*dt;ctx.globalAlpha=Math.max(0,p.life);ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(p.x,p.y);ctx.stroke();if(p.life<=0)sparks.splice(i,1)}
   ctx.globalAlpha=1;if(age<duration+1500){raf=requestAnimationFrame(frame)}else cleanup()
