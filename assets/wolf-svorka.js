@@ -45,7 +45,7 @@ function render(){
  const now=Date.now(),state=phase(now)
  if(state==='end'){last=state;panel.remove();return}
  if(!panel.isConnected){if(latest)latest.before(panel);else strip.after(panel)}
- panel.querySelector('h2').textContent=state==='wish'?t('Vitajte v roku 2027, vlčia svorka!','Vítejte v roce 2027, vlčí smečko!'):t('Do roku 2027','Do roku 2027')
+ panel.querySelector('h2').textContent=state==='wish'?t('Vitaj nám, nový rok 2027! 🎆','Vítej, roku 2027! 🎆'):t('Do roku 2027','Do roku 2027')
  timer.hidden=state==='wish'
  if(state==='wish'&&last!=='wish'&&now-target<90000)party()
  last=state
