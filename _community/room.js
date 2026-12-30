@@ -43,5 +43,6 @@ form.onsubmit=async e=>{e.preventDefault();const input=$('input'),b=$('form butt
  try{if(await api('send',{body:input.value})){input.value='';await refresh();feed.scrollTop=feed.scrollHeight}}
  catch(err){statusLine.textContent=err.message}finally{b.disabled=false}}
 $('#logout').onclick=async()=>{try{await api('logout',{});location.replace('/')}catch{statusLine.textContent='Odhlásenie zlyhalo. Skús znova.'}}
-if(location.search.includes('error=1'))statusLine.textContent='Prihlásenie sa nepodarilo. Skontroluj členstvo na Discorde PTGamingSK.'
+if(location.search.includes('error=1'))statusLine.textContent='Prihlásenie sa nepodarilo. Skús ho znova alebo zvoľ druhú možnosť.'
+fetch('/providers').then(r=>r.ok?r.json():null).then(p=>{if(p?.google===true)$('#google-login').hidden=false}).catch(()=>{})
 refresh();setInterval(()=>{if(!document.hidden&&(signed||statusLine.dataset.retry))refresh()},3000)
