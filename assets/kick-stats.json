@@ -1,11 +1,11 @@
 {
   "followers": 24,
-  "isLive": true,
-  "updatedAt": "2027-01-01T16:39:19.154000+00:00",
-  "liveCheckedAt": "2027-01-01T16:43:53.257000+00:00",
-  "lastLiveAt": "2027-01-01T16:43:53.257000+00:00",
-  "activeStreamDate": "2027-01-01",
-  "lastCompletedStreamDate": "2026-12-31",
+  "isLive": false,
+  "updatedAt": "2027-01-01T16:59:21.279000+00:00",
+  "liveCheckedAt": "2027-01-01T16:58:59.968000+00:00",
+  "lastLiveAt": null,
+  "activeStreamDate": null,
+  "lastCompletedStreamDate": "2027-01-01",
   "completedStreamDates": [
     "2026-12-14",
     "2026-12-17",
@@ -14,7 +14,8 @@
     "2026-12-23",
     "2026-12-24",
     "2026-12-25",
-    "2026-12-31"
+    "2026-12-31",
+    "2027-01-01"
   ],
   "source": "wolf-ai"
 }
